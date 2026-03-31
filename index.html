@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefing de Design Educacional</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;--surface:#fff;--surface2:#f9f9fb;
+  --border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.18);
+  --focus:rgba(0,122,255,.55);--focusring:rgba(0,122,255,.14);
+  --text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;
+  --accent:#007aff;--accentbg:rgba(0,122,255,.08);--accenth:#0071eb;
+  --danger:#ff3b30;--success:#34c759;
+  --r1:8px;--r2:12px;--r3:16px;--r4:20px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --f:-apple-system,'SF Pro Text',BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  --ease:200ms cubic-bezier(.25,.46,.45,.94);
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh}
+
+/* SHELL */
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  background:rgba(255,255,255,.8);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-right:1px solid var(--border);
+  padding:48px 0 32px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column
+}
+.sb-head{padding:0 24px 28px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sb-logo{
+  width:38px;height:38px;background:var(--text);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px
+}
+.sb-logo svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
+.sb-head h1{font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1.35}
+.sb-head p{font-size:11px;color:var(--text2);margin-top:3px}
+
+.nav{list-style:none;padding:8px 12px;flex:1}
+.ni{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--r1);cursor:pointer;
+  transition:background var(--ease);margin-bottom:2px
+}
+.ni:hover:not(.active){background:rgba(0,0,0,.04)}
+.ni.active{background:var(--accentbg)}
+.ni .num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:var(--text2);flex-shrink:0;
+  transition:all var(--ease)
+}
+.ni.active .num{background:var(--accent);color:#fff}
+.ni.done .num{background:var(--success);color:#fff}
+.ni .lbl{font-size:13.5px;color:var(--text2);transition:color var(--ease)}
+.ni.active .lbl{color:var(--accent);font-weight:500}
+.ni .chk{margin-left:auto;width:14px;height:14px;opacity:0;transition:opacity var(--ease);color:var(--success)}
+.ni.done .chk{opacity:1}
+
+.progwrap{padding:20px 24px 0;border-top:1px solid var(--border);margin-top:auto}
+.progmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:8px}
+.progtrack{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.progfill{height:100%;background:var(--accent);border-radius:2px;transition:width 400ms cubic-bezier(.25,.46,.45,.94)}
+
+/* MAIN */
+.main{padding:48px 56px;max-width:780px}
+
+/* SECTION */
+.sec{display:none;animation:up 280ms cubic-bezier(.25,.46,.45,.94)}
+.sec.active{display:block}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.sectitle{font-size:28px;font-weight:600;letter-spacing:-.5px;line-height:1.2;margin-bottom:6px}
+.secdesc{font-size:15px;color:var(--text2);margin-bottom:36px;line-height:1.5}
+
+/* CARD */
+.card{background:var(--surface);border-radius:var(--r3);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;box-shadow:var(--sh)}
+.card-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+.card-body{padding:20px;display:flex;flex-direction:column;gap:18px}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label{font-size:13px;font-weight:500;color:var(--text)}
+.hint{font-size:12px;color:var(--text3);margin-top:-2px}
+.field input[type=text],.field input[type=date],.field input[type=url],.field input[type=number],.field textarea{
+  width:100%;padding:10px 14px;font-family:var(--f);font-size:15px;
+  color:var(--text);background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--r1);outline:none;
+  transition:border-color var(--ease),box-shadow var(--ease),background var(--ease);
+  -webkit-appearance:none
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.field input:focus,.field textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focusring);background:var(--surface)}
+.field textarea{resize:vertical;min-height:88px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* PILLS (radio) */
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;font-size:13.5px;color:var(--text2);
+  border:1px solid var(--border);border-radius:100px;
+  cursor:pointer;transition:all var(--ease);background:var(--surface2);user-select:none
+}
+.pills label:hover{border-color:var(--border2);color:var(--text)}
+.pills label:has(input:checked){background:var(--text);color:#fff;border-color:var(--text);font-weight:500}
+.pills input{display:none}
+
+/* CHIPS (checkbox) */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips label{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;font-size:13.5px;color:var(--text2);
+  border:1px solid var(--border);border-radius:100px;
+  cursor:pointer;transition:all var(--ease);background:var(--surface2);user-select:none
+}
+.chips label:hover{border-color:var(--border2);color:var(--text)}
+.chips label:has(input:checked){background:var(--accentbg);border-color:rgba(0,122,255,.35);color:var(--accent);font-weight:500}
+.chips input{display:none}
+
+/* TOGGLE ROWS */
+.trow{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.trow:last-child{border-bottom:none;padding-bottom:0}
+.trow:first-child{padding-top:0}
+.tinfo .tlabel{font-size:15px;color:var(--text)}
+.tinfo .tdesc{font-size:12px;color:var(--text3);margin-top:1px}
+
+/* CONDITIONAL */
+.cond{display:none;flex-direction:column;gap:8px;padding:14px;background:var(--surface2);border-radius:var(--r1);border:1px solid var(--border);margin-top:8px}
+.cond.on{display:flex;animation:up 200ms ease}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center}
+.moverlay.open{display:flex}
+.mbox{background:var(--surface);border-radius:var(--r4);padding:28px;max-width:380px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:up 220ms cubic-bezier(.25,.46,.45,.94)}
+.mbox.wide{max-width:480px}
+.mhead{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.micon{width:44px;height:44px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mtitle{font-size:15px;font-weight:600;color:var(--text)}
+.msub{font-size:12px;color:var(--text2);margin-top:2px}
+.minput{width:100%;padding:11px 14px;font-family:var(--f);font-size:15px;border:1px solid var(--border);border-radius:var(--r1);outline:none;background:var(--surface2);color:var(--text);margin-bottom:10px;transition:border-color var(--ease),box-shadow var(--ease)}
+.minput:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focusring)}
+.merr{font-size:12px;color:var(--danger);margin-bottom:14px;display:none}
+.merr.show{display:block}
+.mfoot{display:flex;justify-content:flex-end;gap:8px}
+
+/* EDIT LIST ITEMS */
+.eitem{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r1);background:var(--surface2);font-size:14px;color:var(--text)}
+.eitem .xbtn{width:24px;height:24px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:var(--text3);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:all var(--ease);flex-shrink:0;padding:0;font-family:var(--f)}
+.eitem .xbtn:hover{background:rgba(255,59,48,.1);color:var(--danger)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;font-family:var(--f);font-size:15px;font-weight:500;border-radius:100px;border:none;cursor:pointer;transition:all var(--ease)}
+.btn svg{width:16px;height:16px}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(0,0,0,.05);color:var(--text)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accenth)}
+.btn-primary:active{transform:scale(.97)}
+.btn-dark{background:var(--text);color:#fff}
+.btn-dark:hover{background:#3a3a3c}
+.iconbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;font-family:var(--f);font-size:12px;font-weight:400;color:var(--text2);border:1px solid var(--border);border-radius:100px;background:transparent;cursor:pointer;transition:all var(--ease)}
+.iconbtn:hover{background:rgba(0,0,0,.05)}
+.iconbtn svg{width:12px;height:12px}
+
+/* NAV ACTIONS */
+.navact{display:flex;align-items:center;justify-content:space-between;margin-top:40px;padding-top:24px;border-top:1px solid var(--border)}
+
+/* TOAST */
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(28,28,30,.92);color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 280ms cubic-bezier(.25,.46,.45,.94);backdrop-filter:blur(12px);white-space:nowrap;z-index:2000}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MOBILE */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto;padding:20px 0 12px;flex-direction:row;overflow-x:auto;overflow-y:visible}
+  .sb-head,.progwrap{display:none}
+  .nav{display:flex;flex-direction:row;padding:0 16px;flex:1;margin-bottom:0}
+  .ni{padding:7px 14px;white-space:nowrap}
+  .main{padding:24px 20px;max-width:100%}
+  .twocol{grid-template-columns:1fr}
+  .sectitle{font-size:22px}
+}
+
+/* ══════════════════════════════════════
+   PRINT — all sections visible, legible
+   ══════════════════════════════════════ */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+
+  /* Hide chrome */
+  .sidebar,.navact,.toast,.moverlay,#editBtn{display:none!important}
+
+  /* Reset layout */
+  html,body{background:#fff!important;font-size:11pt;color:#1d1d1f!important}
+  .shell{display:block!important}
+  .main{padding:18px 24px!important;max-width:100%!important;width:100%!important}
+
+  /* Show ALL sections */
+  .sec{display:block!important;margin-bottom:24pt!important;page-break-after:auto}
+
+  /* Section titles */
+  .eyebrow{display:none!important}
+  .sectitle{font-size:16pt!important;font-weight:700!important;margin-bottom:4pt!important;color:#1d1d1f!important}
+  .secdesc{font-size:9.5pt!important;color:#6e6e73!important;margin-bottom:12pt!important}
+
+  /* Cards */
+  .card{
+    border:1pt solid #c7c7cc!important;border-radius:6pt!important;
+    box-shadow:none!important;margin-bottom:10pt!important;
+    page-break-inside:avoid;break-inside:avoid;overflow:visible!important
+  }
+  .card-head{
+    background:#f5f5f7!important;padding:8pt 14pt!important;
+    border-bottom:1pt solid #c7c7cc!important
+  }
+  .card-head h3{font-size:8pt!important;font-weight:700!important;color:#6e6e73!important;text-transform:uppercase!important;letter-spacing:.06em!important}
+  .card-body{padding:12pt 14pt!important;gap:10pt!important}
+
+  /* Labels */
+  .field>label{font-size:9.5pt!important;font-weight:600!important;color:#1d1d1f!important;margin-bottom:3pt!important;display:block!important}
+  .hint{font-size:8pt!important;color:#aeaeb2!important;display:block!important;margin-bottom:4pt!important}
+
+  /* Inputs / textareas */
+  .field input[type=text],
+  .field input[type=date],
+  .field input[type=url],
+  .field input[type=number],
+  .field textarea{
+    border:1pt solid #c7c7cc!important;border-radius:4pt!important;
+    padding:5pt 9pt!important;font-size:10pt!important;
+    background:#fff!important;color:#1d1d1f!important;
+    width:100%!important;display:block!important;box-shadow:none!important
+  }
+  .field textarea{min-height:40pt!important}
+
+  /* Pills (radio) — show as outlined pills; checked = black fill */
+  .pills{display:flex!important;flex-wrap:wrap!important;gap:5pt!important}
+  .pills label{
+    display:inline-flex!important;align-items:center!important;
+    padding:4pt 10pt!important;border:1pt solid #c7c7cc!important;
+    border-radius:100pt!important;font-size:9pt!important;
+    color:#1d1d1f!important;background:#fff!important;page-break-inside:avoid!important
+  }
+  .pills label:has(input:checked){background:#1d1d1f!important;color:#fff!important;border-color:#1d1d1f!important;font-weight:600!important}
+  .pills input{display:inline-block!important;width:9pt!important;height:9pt!important;margin-right:3pt!important;accent-color:#1d1d1f!important}
+
+  /* Chips (checkbox) — same treatment */
+  .chips{display:flex!important;flex-wrap:wrap!important;gap:5pt!important}
+  .chips label{
+    display:inline-flex!important;align-items:center!important;
+    padding:4pt 10pt!important;border:1pt solid #c7c7cc!important;
+    border-radius:100pt!important;font-size:9pt!important;
+    color:#1d1d1f!important;background:#fff!important;page-break-inside:avoid!important
+  }
+  .chips label:has(input:checked){background:#1d1d1f!important;color:#fff!important;border-color:#1d1d1f!important;font-weight:600!important}
+  .chips input{display:inline-block!important;width:9pt!important;height:9pt!important;margin-right:3pt!important;accent-color:#1d1d1f!important}
+
+  /* Toggle rows */
+  .trow{
+    display:flex!important;align-items:center!important;
+    justify-content:space-between!important;
+    padding:8pt 0!important;border-bottom:1pt solid #e5e5ea!important
+  }
+  .trow:last-child{border-bottom:none!important}
+  .tlabel{font-size:10pt!important;color:#1d1d1f!important;font-weight:500!important}
+  .tdesc{font-size:8pt!important;color:#aeaeb2!important}
+
+  /* Conditional blocks — always show in print */
+  .cond{
+    display:flex!important;flex-direction:column!important;gap:6pt!important;
+    padding:8pt!important;border:1pt solid #e5e5ea!important;
+    border-radius:4pt!important;margin-top:5pt!important;background:#f9f9fb!important
+  }
+
+  /* Two-col layout */
+  .twocol{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10pt!important}
+
+  /* Formats dynamic list */
+  #formatsList{display:flex!important;flex-wrap:wrap!important;gap:5pt!important}
+
+  /* Success/export card at bottom — hide */
+  .endcard{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <svg viewBox="0 0 24 24"><polyline points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+    </div>
+    <h1>Briefing de Design Educacional</h1>
+    <p>Dados salvos automaticamente</p>
+  </div>
+  <ul class="nav" id="navList">
+    <li class="ni active" onclick="goTo(0)">
+      <span class="num">1</span><span class="lbl">Projeto</span>
+      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </li>
+    <li class="ni" onclick="goTo(1)">
+      <span class="num">2</span><span class="lbl">Público</span>
+      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </li>
+    <li class="ni" onclick="goTo(2)">
+      <span class="num">3</span><span class="lbl">Formato</span>
+      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </li>
+    <li class="ni" onclick="goTo(3)">
+      <span class="num">4</span><span class="lbl">Identidade</span>
+      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </li>
+    <li class="ni" onclick="goTo(4)">
+      <span class="num">5</span><span class="lbl">Observações</span>
+      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </li>
+  </ul>
+  <div class="progwrap">
+    <div class="progmeta"><span id="progLbl">Seção 1 de 5</span><span id="progPct">20%</span></div>
+    <div class="progtrack"><div class="progfill" id="progFill" style="width:20%"></div></div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- MODAL: SENHA -->
+  <div class="moverlay" id="pwdOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="mbox">
+      <div class="mhead">
+        <div class="micon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
+        <div><div class="mtitle">Acesso restrito</div><div class="msub">Digite a senha para editar os formatos</div></div>
+      </div>
+      <input type="password" id="pwdInput" class="minput" placeholder="Senha"
+        onkeydown="if(event.key==='Enter')checkPwd()">
+      <div class="merr" id="pwdErr">Senha incorreta. Tente novamente.</div>
+      <div class="mfoot">
+        <button class="btn btn-ghost" style="padding:8px 18px;font-size:14px" onclick="document.getElementById('pwdOverlay').classList.remove('open')">Cancelar</button>
+        <button class="btn btn-primary" style="padding:8px 18px;font-size:14px" onclick="checkPwd()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITOR DE FORMATOS -->
+  <div class="moverlay" id="editorOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="mbox wide">
+      <div class="mhead" style="margin-bottom:16px">
+        <div class="micon" style="background:rgba(0,122,255,.08)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div><div class="mtitle">Editar lista de formatos</div><div class="msub">Clique no × para remover · adicione novos abaixo</div></div>
+      </div>
+      <div id="editList" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:14px;padding-right:2px"></div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input type="text" id="newFmt" placeholder="Novo formato..." class="minput" style="margin:0;flex:1"
+          onkeydown="if(event.key==='Enter')addFmt()">
+        <button class="btn btn-primary" style="padding:9px 18px;font-size:14px;flex-shrink:0" onclick="addFmt()">Adicionar</button>
+      </div>
+      <div class="mfoot">
+        <button class="btn btn-ghost" style="padding:8px 18px;font-size:14px" onclick="document.getElementById('editorOverlay').classList.remove('open')">Fechar</button>
+        <button class="btn btn-dark" style="padding:8px 18px;font-size:14px" onclick="saveFmts()">Salvar alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SEÇÃO 1: PROJETO ═══════════════ -->
+  <div class="sec active" id="s0">
+    <div class="eyebrow">Seção 1 de 5</div>
+    <h2 class="sectitle">Informações do projeto</h2>
+    <p class="secdesc">Contexto geral, objetivo estratégico e prazo de entrega.</p>
+
+    <div class="card">
+      <div class="card-head"><h3>Identificação</h3></div>
+      <div class="card-body">
+        <div class="twocol">
+          <div class="field"><label>Nome do projeto</label><input type="text" id="nome" placeholder="Ex: Onboarding Comercial 2025"></div>
+          <div class="field"><label>Área demandante</label><input type="text" id="area" placeholder="Ex: Recursos Humanos"></div>
+        </div>
+        <div class="twocol">
+          <div class="field"><label>Responsável pelo conteúdo</label><input type="text" id="resp" placeholder="Nome e cargo"></div>
+          <div class="field"><label>Prazo desejado (go live)</label><input type="date" id="prazo"></div>
+        </div>
+        <div class="field"><label>Plataforma de publicação</label><input type="text" id="plat" placeholder="Ex: AICS / Content Studio, Moodle, LMS interno..."></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Objetivo e escopo</h3></div>
+      <div class="card-body">
+        <div class="field"><label>Objetivo estratégico do projeto</label><textarea id="obj" placeholder="Qual problema de negócio esse treinamento resolve?"></textarea></div>
+        <div class="field"><label>Assunto / tópicos do projeto</label><textarea id="topicos" placeholder="Liste os principais tópicos ou módulos previstos"></textarea></div>
+        <div class="field">
+          <label>Obrigatoriedade regulatória?</label>
+          <div class="pills">
+            <label><input type="radio" name="reg" value="nao" checked> Não</label>
+            <label><input type="radio" name="reg" value="sim"> Sim</label>
+          </div>
+        </div>
+        <div class="field"><label>Link / arquivo de conteúdo</label><input type="url" id="contlink" placeholder="https://drive.google.com/..."></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SEÇÃO 2: PÚBLICO ═══════════════ -->
+  <div class="sec" id="s1">
+    <div class="eyebrow">Seção 2 de 5</div>
+    <h2 class="sectitle">Público e aprendizagem</h2>
+    <p class="secdesc">Perfil do aluno, objetivos de aprendizagem e tom de voz.</p>
+
+    <div class="card">
+      <div class="card-head"><h3>Perfil do aluno</h3></div>
+      <div class="card-body">
+        <div class="field"><label>Público-alvo / persona</label><textarea id="publico" placeholder="Cargo, perfil profissional, características relevantes..."></textarea></div>
+        <div class="twocol">
+          <div class="field"><label>Faixa etária estimada</label><input type="text" id="faixa" placeholder="Ex: 25–45 anos"></div>
+          <div class="field"><label>Formação predominante</label><input type="text" id="form" placeholder="Ex: Ensino médio, graduação..."></div>
+        </div>
+        <div class="field">
+          <label>Conhecimento anterior sobre o tema</label>
+          <div class="pills">
+            <label><input type="radio" name="conh" value="nenhum"> Nenhum</label>
+            <label><input type="radio" name="conh" value="basico"> Básico</label>
+            <label><input type="radio" name="conh" value="intermediario"> Intermediário</label>
+            <label><input type="radio" name="conh" value="avancado"> Avançado</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Como o aluno fará o treinamento?</label>
+          <div class="pills">
+            <label><input type="radio" name="mod" value="auto"> Autoinstrucional</label>
+            <label><input type="radio" name="mod" value="sinc"> Síncrono (ao vivo)</label>
+            <label><input type="radio" name="mod" value="hibr"> Híbrido</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Objetivos e abordagem</h3></div>
+      <div class="card-body">
+        <div class="field"><label>Objetivo do treinamento</label><textarea id="objt" placeholder="O que o aluno deve saber, fazer ou ser ao final?"></textarea></div>
+        <div class="field">
+          <label>Tipo de abordagem / linguagem / mood</label>
+          <p class="hint">Selecione quantos quiser</p>
+          <div class="chips">
+            <label><input type="checkbox" value="seria"> Séria</label>
+            <label><input type="checkbox" value="extrov"> Extrovertida</label>
+            <label><input type="checkbox" value="did"> Didática</label>
+            <label><input type="checkbox" value="inf"> Informal</label>
+            <label><input type="checkbox" value="corp"> Corporativa</label>
+            <label><input type="checkbox" value="insp"> Inspiradora</label>
+            <label><input type="checkbox" value="tec"> Técnica</label>
+            <label><input type="checkbox" value="story"> Storytelling</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SEÇÃO 3: FORMATO ═══════════════ -->
+  <div class="sec" id="s2">
+    <div class="eyebrow">Seção 3 de 5</div>
+    <h2 class="sectitle">Formato e estrutura</h2>
+    <p class="secdesc">Produção, navegação, avaliação e gamificação.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Formato de produção</h3>
+        <button class="iconbtn" id="editBtn" onclick="openPwdModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Editar lista
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label>Formato(s) do conteúdo</label>
+          <p class="hint">Selecione quantos quiser</p>
+          <div class="chips" id="formatsList"></div>
+        </div>
+        <div class="field" style="max-width:240px">
+          <label>Carga horária estimada</label>
+          <input type="text" id="carga" placeholder="Ex: 2h, 40min">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Navegação</h3></div>
+      <div class="card-body">
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Travamento</div></div>
+          <div class="pills">
+            <label><input type="radio" name="trav" value="menu"> Menu</label>
+            <label><input type="radio" name="trav" value="cont"> Conteúdo</label>
+            <label><input type="radio" name="trav" value="nao" checked> Livre</label>
+          </div>
+        </div>
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Menu de ancoragem</div></div>
+          <div class="pills">
+            <label><input type="radio" name="ancora" value="sim"> Sim</label>
+            <label><input type="radio" name="ancora" value="nao" checked> Não</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Avaliação</h3></div>
+      <div class="card-body">
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Certificado / Termo de aceite</div></div>
+          <div class="pills">
+            <label><input type="radio" name="cert" value="sim"> Sim</label>
+            <label><input type="radio" name="cert" value="nao" checked> Não</label>
+          </div>
+        </div>
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Avaliação final</div></div>
+          <div class="pills">
+            <label><input type="radio" name="aval" value="sim" onchange="tog('qtdq',true)"> Sim</label>
+            <label><input type="radio" name="aval" value="nao" checked onchange="tog('qtdq',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="qtdq">
+          <div class="field" style="max-width:200px"><label>Quantidade de questões</label><input type="number" min="1" placeholder="Ex: 10"></div>
+        </div>
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Exercício de fixação</div></div>
+          <div class="pills">
+            <label><input type="radio" name="fix" value="sim"> Sim</label>
+            <label><input type="radio" name="fix" value="nao" checked> Não</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Gamificação</h3></div>
+      <div class="card-body">
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Habilitar gamificação</div></div>
+          <div class="pills">
+            <label><input type="radio" name="game" value="sim" onchange="tog('gameel',true)"> Sim</label>
+            <label><input type="radio" name="game" value="nao" checked onchange="tog('gameel',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="gameel">
+          <div class="field">
+            <label>Elementos</label>
+            <div class="chips">
+              <label><input type="checkbox"> Placar</label>
+              <label><input type="checkbox"> Conquistas</label>
+              <label><input type="checkbox"> Badges</label>
+              <label><input type="checkbox"> Desafios</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SEÇÃO 4: IDENTIDADE ═══════════════ -->
+  <div class="sec" id="s3">
+    <div class="eyebrow">Seção 4 de 5</div>
+    <h2 class="sectitle">Identidade e branding</h2>
+    <p class="secdesc">Manuais, assets, referências e acessibilidade.</p>
+
+    <div class="card">
+      <div class="card-head"><h3>Manuais e diretrizes</h3></div>
+      <div class="card-body">
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Manual de identidade visual</div></div>
+          <div class="pills">
+            <label><input type="radio" name="miv" value="sim" onchange="tog('mivl',true)"> Sim</label>
+            <label><input type="radio" name="miv" value="nao" checked onchange="tog('mivl',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="mivl"><div class="field"><input type="url" placeholder="Link do arquivo (Drive, Dropbox...)"></div></div>
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Manual de voz e linguagem</div></div>
+          <div class="pills">
+            <label><input type="radio" name="mvoz" value="sim" onchange="tog('mvozl',true)"> Sim</label>
+            <label><input type="radio" name="mvoz" value="nao" checked onchange="tog('mvozl',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="mvozl"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Assets</h3></div>
+      <div class="card-body">
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Tipografia</div><div class="tdesc">Arquivos de fonte enviados pelo cliente</div></div>
+          <div class="pills">
+            <label><input type="radio" name="tipo" value="sim" onchange="tog('tipol',true)"> Sim</label>
+            <label><input type="radio" name="tipo" value="nao" checked onchange="tog('tipol',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="tipol"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Banco de imagens próprio</div></div>
+          <div class="pills">
+            <label><input type="radio" name="imgs" value="sim" onchange="tog('imgsl',true)"> Sim</label>
+            <label><input type="radio" name="imgs" value="nao" checked onchange="tog('imgsl',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="imgsl"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Banco de iconografia própria</div></div>
+          <div class="pills">
+            <label><input type="radio" name="icons" value="sim" onchange="tog('iconsl',true)"> Sim</label>
+            <label><input type="radio" name="icons" value="nao" checked onchange="tog('iconsl',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="iconsl"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Referências visuais</h3></div>
+      <div class="card-body">
+        <div class="trow">
+          <div class="tinfo"><div class="tlabel">Possui referências</div></div>
+          <div class="pills">
+            <label><input type="radio" name="refs" value="sim" onchange="tog('refsa',true)"> Sim</label>
+            <label><input type="radio" name="refs" value="nao" checked onchange="tog('refsa',false)"> Não</label>
+          </div>
+        </div>
+        <div class="cond" id="refsa">
+          <div class="field"><label>Código, link e tipo de referência</label><textarea placeholder="Ex: MEL059 — https://link.com — referência visual de layout e paleta de cores"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Acessibilidade</h3></div>
+      <div class="card-body">
+        <div class="field">
+          <label>Recursos necessários</label>
+          <div class="chips">
+            <label><input type="checkbox"> Libras</label>
+            <label><input type="checkbox"> Ajuste de tamanho de fonte</label>
+            <label><input type="checkbox"> Modo dislexia</label>
+            <label><input type="checkbox"> Modo contraste</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SEÇÃO 5: OBSERVAÇÕES ═══════════════ -->
+  <div class="sec" id="s4">
+    <div class="eyebrow">Seção 5 de 5</div>
+    <h2 class="sectitle">Observações finais</h2>
+    <p class="secdesc">Informações complementares, arquivos adicionais e links.</p>
+
+    <div class="card">
+      <div class="card-head"><h3>Informações importantes</h3></div>
+      <div class="card-body">
+        <div class="field">
+          <label>Contexto adicional</label>
+          <p class="hint">Informações relevantes que não foram indicadas nos itens anteriores</p>
+          <textarea id="obs" style="min-height:120px" placeholder="Descreva aqui..."></textarea>
+        </div>
+        <div class="field">
+          <label>Links de arquivos / gravações / reuniões</label>
+          <p class="hint">Briefing, proposta comercial, gravações de alinhamentos</p>
+          <textarea id="linksext" style="min-height:72px" placeholder="https://..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card endcard" style="border-color:rgba(52,199,89,.3);background:rgba(52,199,89,.04)">
+      <div class="card-body" style="gap:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(52,199,89,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:500;color:var(--text)">Briefing completo</div>
+            <div style="font-size:12px;color:var(--text2)">Dados salvos automaticamente no navegador</div>
+          </div>
+        </div>
+        <button class="btn btn-dark" style="width:100%;justify-content:center" onclick="exportPDF()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar como PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV BUTTONS -->
+  <div class="navact">
+    <button class="btn btn-ghost" id="btnPrev" onclick="changeTab(-1)" style="visibility:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Anterior
+    </button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="iconbtn" onclick="clearConfirm()">Limpar</button>
+      <button class="btn btn-primary" id="btnNext" onclick="changeTab(1)">
+        Próxima seção
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Navigation ──
+let cur = 0;
+const TOTAL = 5;
+const nis = document.querySelectorAll('.ni');
+const secs = document.querySelectorAll('.sec');
+
+function goTo(n) {
+  nis[cur].classList.remove('active');
+  if (cur !== n) nis[cur].classList.add('done');
+  secs[cur].classList.remove('active');
+  cur = n;
+  secs[cur].classList.add('active');
+  nis[cur].classList.add('active');
+  nis[cur].classList.remove('done');
+  updateNav();
+  window.scrollTo({top:0,behavior:'smooth'});
+  save();
+}
+function changeTab(d) {
+  const n = Math.max(0, Math.min(TOTAL-1, cur+d));
+  if (n !== cur) goTo(n);
+}
+function updateNav() {
+  const pct = Math.round(((cur+1)/TOTAL)*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progLbl').textContent = 'Seção '+(cur+1)+' de '+TOTAL;
+  document.getElementById('progPct').textContent = pct+'%';
+  document.getElementById('btnPrev').style.visibility = cur===0?'hidden':'visible';
+  const nb = document.getElementById('btnNext');
+  nb.style.display = cur===TOTAL-1?'none':'inline-flex';
+}
+
+// ── Conditional fields ──
+function tog(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('on', show);
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// ── Save / Load ──
+function save() {
+  const data = {};
+  document.querySelectorAll('input[id],textarea[id]').forEach(el => { data[el.id]=el.value; });
+  localStorage.setItem('bf_data', JSON.stringify(data));
+}
+function load() {
+  const raw = localStorage.getItem('bf_data');
+  if (!raw) return;
+  const data = JSON.parse(raw);
+  Object.entries(data).forEach(([id,v]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  });
+}
+document.querySelectorAll('input,textarea').forEach(el => {
+  el.addEventListener('input', save);
+  el.addEventListener('change', save);
+});
+
+// ── Clear ──
+function clearConfirm() {
+  if (confirm('Tem certeza que deseja limpar todos os dados? Essa ação não pode ser desfeita.')) {
+    localStorage.removeItem('bf_data');
+    localStorage.removeItem('bf_fmts');
+    localStorage.removeItem('bf_checked');
+    document.querySelectorAll('input[type=text],input[type=date],input[type=url],input[type=number],textarea').forEach(el=>el.value='');
+    renderFormats();
+    toast('Formulário limpo');
+  }
+}
+
+// ── Export PDF (jsPDF) ──
+
+// Helpers - read DOM at call time
+function gv(id) {
+  const el = document.getElementById(id);
+  const v = el ? el.value.trim() : '';
+  return v || '';
+}
+function gr(name) {
+  const el = document.querySelector('input[name="'+name+'"]:checked');
+  return el ? el.value : '';
+}
+function gc(selector) {
+  return Array.from(document.querySelectorAll(selector))
+    .filter(i => i.checked)
+    .map(i => {
+      if(i.value) return i.value;
+      const lbl = i.closest('label');
+      return lbl ? lbl.textContent.trim() : '';
+    }).filter(Boolean);
+}
+
+function exportPDF() {
+  toast('Gerando PDF...');
+  // Collect ALL data NOW, before any async
+  const DATA = {
+    nome:         gv('nome'),
+    area:         gv('area'),
+    responsavel:  gv('responsavel'),
+    prazo:        gv('prazo'),
+    plataforma:   gv('plataforma'),
+    objetivo:     gv('objetivo'),
+    topicos:      gv('topicos'),
+    regulatoria:  gr('regulatoria'),
+    conteudo_link:gv('conteudo_link'),
+    publico:      gv('publico'),
+    faixa:        gv('faixa'),
+    formacao:     gv('formacao'),
+    conhecimento: gr('conhecimento'),
+    modalidade:   gr('modalidade'),
+    obj_treino:   gv('obj_treino'),
+    mood:         gc('#s1 .checks input[type=checkbox]'),
+    formatos:     gc('#formatsList input[type=checkbox]'),
+    allFmts:      getFmts(),
+    carga:        gv('carga'),
+    trav:         gr('trav'),
+    ancora:       gr('ancora'),
+    cert:         gr('cert'),
+    aval:         gr('aval'),
+    fixacao:      gr('fixacao'),
+    game:         gr('game'),
+    gameEls:      gc('#gameTypes .checks input[type=checkbox]'),
+    miv:          gr('miv'),
+    mvoz:         gr('mvoz'),
+    tipo:         gr('tipo'),
+    imgs:         gr('imgs'),
+    icons:        gr('icons'),
+    refs:         gr('refs'),
+    acc:          gc('#s3 .checks input[type=checkbox]'),
+    obs:          gv('obs'),
+    links_extras: gv('links_extras'),
+  };
+
+  if (typeof window.jspdf !== 'undefined') {
+    buildPDF(DATA);
+  } else {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    sc.onload = () => buildPDF(DATA);
+    sc.onerror = () => toast('Erro ao carregar biblioteca PDF');
+    document.head.appendChild(sc);
+  }
+}
+
+function buildPDF(D) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  const PW=210, PH=297, ML=18, MR=18, MT=20;
+  const CW = PW - ML - MR;
+  let y = MT;
+  let pageNum = 1;
+
+  // ── helpers ──
+  function newPage() {
+    doc.addPage(); pageNum++; y = MT + 8;
+    doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
+    doc.line(ML, 12, PW-MR, 12);
+    doc.setFontSize(7.5); doc.setTextColor(174,174,178);
+    doc.setFont('helvetica','normal');
+    doc.text('Briefing de Design Educacional', ML, 9);
+    doc.text('Página '+pageNum, PW-MR, 9, {align:'right'});
+  }
+  function ck(n) { if (y + n > PH - 16) newPage(); }
+
+  function show(v) { return (v && v !== '—') ? v : ''; }
+  function dash(v) { return (v && v !== '—') ? v : '—'; }
+
+  // ── Section header ──
+  function secHead(title, desc) {
+    ck(20);
+    doc.setFillColor(0,122,255); doc.rect(ML, y, 3, 11, 'F');
+    doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
+    doc.text(title, ML+6, y+8); y += 14;
+    if (desc) {
+      doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(110,110,115);
+      doc.text(desc, ML, y); y += 7;
+    }
+    y += 1;
+  }
+
+  // ── Card header ──
+  function cardHead(lbl) {
+    ck(10);
+    doc.setFillColor(245,245,247);
+    doc.roundedRect(ML, y, CW, 8, 1.5, 1.5, 'F');
+    doc.setDrawColor(220,220,224); doc.setLineWidth(0.25);
+    doc.roundedRect(ML, y, CW, 8, 1.5, 1.5, 'S');
+    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(110,110,115);
+    doc.text(lbl.toUpperCase(), ML+5, y+5.3); y += 11;
+  }
+
+  // ── Single text field ──
+  function fld(label, value) {
+    const v = show(value);
+    const lines = v ? doc.splitTextToSize(v, CW - 6) : [];
+    const boxH = Math.max(9, lines.length * 5 + 5);
+    ck(14 + boxH);
+    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
+    doc.text(label, ML, y+4); y += 7;
+    doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
+    doc.roundedRect(ML, y, CW, boxH, 1.5, 1.5, 'FD');
+    if (v) {
+      doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31);
+      doc.text(lines, ML+3, y+5.5);
+    }
+    y += boxH + 5;
+  }
+
+  // ── Two fields side by side ──
+  function two(l1, v1, l2, v2) {
+    const hw = CW/2 - 3;
+    ck(20);
+    const sy = y;
+    // left
+    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
+    doc.text(l1, ML, y+4); y += 7;
+    doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
+    doc.roundedRect(ML, y, hw, 9, 1.5, 1.5, 'FD');
+    const sv1 = show(v1);
+    if (sv1) { doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31); doc.text(sv1, ML+3, y+6); }
+    const y1 = y + 14;
+    // right
+    const x2 = ML + hw + 6;
+    y = sy;
+    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
+    doc.text(l2, x2, y+4); y += 7;
+    doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
+    doc.roundedRect(x2, y, hw, 9, 1.5, 1.5, 'FD');
+    const sv2 = show(v2);
+    if (sv2) { doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31); doc.text(sv2, x2+3, y+6); }
+    y = Math.max(y1, y + 14);
+  }
+
+  // ── Pills row ──
+  function pills(label, allItems, selectedItems) {
+    if (!allItems || allItems.length === 0) return;
+    ck(16);
+    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
+    doc.text(label, ML, y+4); y += 8;
+    let x = ML;
+    const pH = 7, pad = 4, gap = 3, rowGap = 4;
+    doc.setFontSize(8);
+    allItems.forEach(item => {
+      const tw = doc.getTextWidth(item);
+      const pw = tw + pad*2;
+      if (x + pw > PW - MR) { x = ML; y += pH + rowGap; ck(pH+4); }
+      const active = selectedItems.includes(item);
+      if (active) {
+        doc.setFillColor(232,240,254); doc.setDrawColor(0,81,195); doc.setLineWidth(0.6);
+      } else {
+        doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
+      }
+      doc.roundedRect(x, y, pw, pH, 3, 3, 'FD');
+      if (active) { doc.setTextColor(0,81,195); doc.setFont('helvetica','bold'); }
+      else { doc.setTextColor(110,110,115); doc.setFont('helvetica','normal'); }
+      doc.text(item, x+pad, y+5.2);
+      x += pw + gap;
+    });
+    y += pH + 6;
+  }
+
+  // ── Toggle row ──
+  function trow(label, value) {
+    ck(10);
+    doc.setDrawColor(235,235,237); doc.setLineWidth(0.2);
+    doc.line(ML, y, PW-MR, y); y += 1;
+    doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31);
+    doc.text(label, ML, y+5.5);
+    const disp = dash(value);
+    const vw = doc.getTextWidth(disp) + 10;
+    const active = (disp === 'sim');
+    if (active) { doc.setFillColor(232,240,254); doc.setDrawColor(0,81,195); doc.setLineWidth(0.5); }
+    else { doc.setFillColor(245,245,247); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3); }
+    doc.roundedRect(PW-MR-vw, y+0.5, vw, 7, 3, 3, 'FD');
+    if (active) { doc.setTextColor(0,81,195); doc.setFont('helvetica','bold'); }
+    else { doc.setTextColor(110,110,115); doc.setFont('helvetica','normal'); }
+    doc.setFontSize(8.5);
+    doc.text(disp, PW-MR-vw/2, y+5.5, {align:'center'});
+    y += 11;
+  }
+
+  function sp(n) { y += n||4; }
+
+  // ══ COVER ══
+  doc.setFillColor(29,29,31); doc.rect(0,0,PW,44,'F');
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(100,100,105);
+  doc.text('FORMULÁRIO DE BRIEFING', ML, 14);
+  doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+  doc.text(D.nome || 'Novo Projeto', ML, 29);
+  doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(150,150,155);
+  doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}), ML, 37);
+  // footer pg1
+  doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
+  doc.line(ML, PH-12, PW-MR, PH-12);
+  doc.setFontSize(7.5); doc.setTextColor(174,174,178); doc.setFont('helvetica','normal');
+  doc.text('Briefing de Design Educacional', ML, PH-7);
+  doc.text('Página 1', PW-MR, PH-7, {align:'right'});
+  y = 54;
+
+  // ══ S1: PROJETO ══
+  secHead('Informações do projeto','Contexto geral, objetivo estratégico e prazo.');
+  cardHead('Identificação'); sp(2);
+  two('Nome do projeto', D.nome, 'Área demandante', D.area);
+  two('Responsável pelo conteúdo', D.responsavel, 'Prazo (go live)', D.prazo);
+  fld('Plataforma de publicação', D.plataforma);
+  sp(2); cardHead('Objetivo e escopo'); sp(2);
+  fld('Objetivo estratégico', D.objetivo);
+  fld('Assunto / tópicos', D.topicos);
+  two('Obrigatoriedade regulatória', D.regulatoria, 'Link de conteúdo', D.conteudo_link);
+  sp(6);
+
+  // ══ S2: PÚBLICO ══
+  secHead('Público e aprendizagem','Perfil do aluno, objetivos de aprendizagem e tom de voz.');
+  cardHead('Perfil do aluno'); sp(2);
+  fld('Público-alvo / persona', D.publico);
+  two('Faixa etária', D.faixa, 'Formação predominante', D.formacao);
+  const conhecLabels = {nenhum:'Nenhum',basico:'Básico',intermediario:'Intermediário',avancado:'Avançado'};
+  pills('Conhecimento anterior', Object.values(conhecLabels), D.conhecimento ? [conhecLabels[D.conhecimento]] : []);
+  const modLabels = {auto:'Autoinstrucional',sincrono:'Síncrono (ao vivo)',hibrido:'Híbrido'};
+  pills('Modalidade', Object.values(modLabels), D.modalidade ? [modLabels[D.modalidade]] : []);
+  sp(2); cardHead('Objetivos e abordagem'); sp(2);
+  fld('Objetivo do treinamento', D.obj_treino);
+  const moodAll = ['Séria','Extrovertida','Didática','Informal','Corporativa','Inspiradora','Técnica','Storytelling'];
+  pills('Tipo de abordagem / mood', moodAll, D.mood);
+  sp(6);
+
+  // ══ S3: FORMATO ══
+  secHead('Formato e estrutura','Produção, navegação, avaliação e gamificação.');
+  cardHead('Formato de produção'); sp(2);
+  pills('Formato(s) do conteúdo', D.allFmts, D.formatos);
+  fld('Carga horária estimada', D.carga);
+  sp(2); cardHead('Navegação'); sp(2);
+  trow('Travamento', D.trav);
+  trow('Menu de ancoragem', D.ancora);
+  sp(2); cardHead('Avaliação'); sp(2);
+  trow('Certificado / Termo de aceite', D.cert);
+  trow('Avaliação final', D.aval);
+  trow('Exercício de fixação', D.fixacao);
+  sp(2); cardHead('Gamificação'); sp(2);
+  trow('Gamificação ativa', D.game);
+  if (D.game === 'sim') {
+    const gameAll = ['Placar','Conquistas','Badges','Desafios'];
+    pills('Elementos', gameAll, D.gameEls);
+  }
+  sp(6);
+
+  // ══ S4: IDENTIDADE ══
+  secHead('Identidade e branding','Manuais, assets, referências e acessibilidade.');
+  cardHead('Manuais e diretrizes'); sp(2);
+  trow('Manual de identidade visual', D.miv);
+  trow('Manual de voz e linguagem', D.mvoz);
+  sp(2); cardHead('Assets'); sp(2);
+  trow('Tipografia', D.tipo);
+  trow('Banco de imagens', D.imgs);
+  trow('Banco de iconografia', D.icons);
+  sp(2); cardHead('Referências e acessibilidade'); sp(2);
+  trow('Referências visuais', D.refs);
+  const accAll = ['Libras','Ajuste de tamanho de fonte','Modo dislexia','Modo contraste'];
+  pills('Acessibilidade', accAll, D.acc);
+  sp(6);
+
+  // ══ S5: OBSERVAÇÕES ══
+  secHead('Observações finais','Informações complementares e links.');
+  cardHead('Informações importantes'); sp(2);
+  fld('Contexto adicional', D.obs);
+  fld('Links adicionais / gravações', D.links_extras);
+
+  // ── Save ──
+  const fname = (D.nome ? D.nome.replace(/[^a-z0-9àáâãéêíóôõúç ]/gi,'').trim().replace(/ +/g,'_') : 'Briefing')
+    + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+  doc.save(fname);
+  toast('PDF salvo: '+fname);
+}
+// ── Formats ──
+const DEFAULT_FMTS = [
+  'Onepage','Vídeo — foto composição','Vídeo — screencast','Vídeo — colagem',
+  'Vídeo — especialista','Vídeo — ator','Vídeo — animação','Vídeo — whiteboard',
+  'Vídeo — interativo','Podcast','PDF / ebook','Infográfico','Quiz'
+];
+function getFmts() {
+  const r = localStorage.getItem('bf_fmts');
+  return r ? JSON.parse(r) : [...DEFAULT_FMTS];
+}
+function renderFormats() {
+  const fmts = getFmts();
+  const checked = JSON.parse(localStorage.getItem('bf_checked')||'[]');
+  const c = document.getElementById('formatsList');
+  c.innerHTML = '';
+  fmts.forEach(f => {
+    const lbl = document.createElement('label');
+    const inp = document.createElement('input');
+    inp.type='checkbox'; inp.value=f;
+    if (checked.includes(f)) inp.checked=true;
+    inp.addEventListener('change', saveChecked);
+    lbl.appendChild(inp);
+    lbl.appendChild(document.createTextNode(' '+f));
+    c.appendChild(lbl);
+  });
+}
+function saveChecked() {
+  const ch = Array.from(document.querySelectorAll('#formatsList input:checked')).map(i=>i.value);
+  localStorage.setItem('bf_checked', JSON.stringify(ch));
+}
+
+// ── Password modal ──
+function openPwdModal() {
+  document.getElementById('pwdInput').value='';
+  document.getElementById('pwdErr').classList.remove('show');
+  document.getElementById('pwdOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pwdInput').focus(),120);
+}
+function checkPwd() {
+  const v = document.getElementById('pwdInput').value;
+  if (v === '@Uol@123*') {
+    document.getElementById('pwdOverlay').classList.remove('open');
+    openEditor();
+  } else {
+    document.getElementById('pwdErr').classList.add('show');
+    document.getElementById('pwdInput').value='';
+    document.getElementById('pwdInput').focus();
+  }
+}
+
+// ── Format editor ──
+function openEditor() {
+  renderEditList();
+  document.getElementById('editorOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('newFmt').focus(),120);
+}
+function renderEditList() {
+  const fmts = getFmts();
+  const el = document.getElementById('editList');
+  el.innerHTML='';
+  fmts.forEach((f,i) => {
+    const row = document.createElement('div');
+    row.className='eitem';
+    const span = document.createElement('span');
+    span.textContent=f;
+    const btn = document.createElement('button');
+    btn.className='xbtn'; btn.title='Remover'; btn.textContent='×';
+    btn.onclick=()=>{ removeFmt(i); };
+    row.appendChild(span); row.appendChild(btn);
+    el.appendChild(row);
+  });
+}
+function removeFmt(i) {
+  const fmts = getFmts();
+  fmts.splice(i,1);
+  localStorage.setItem('bf_fmts', JSON.stringify(fmts));
+  renderEditList();
+}
+function addFmt() {
+  const inp = document.getElementById('newFmt');
+  const v = inp.value.trim();
+  if (!v) return;
+  const fmts = getFmts();
+  if (fmts.includes(v)) { inp.select(); toast('Formato já existe'); return; }
+  fmts.push(v);
+  localStorage.setItem('bf_fmts', JSON.stringify(fmts));
+  inp.value='';
+  renderEditList();
+  toast('Formato adicionado');
+}
+function saveFmts() {
+  renderFormats();
+  document.getElementById('editorOverlay').classList.remove('open');
+  toast('Lista de formatos atualizada');
+}
+
+// ── Init ──
+load();
+renderFormats();
+updateNav();
+</script>
+</body>
+</html>
