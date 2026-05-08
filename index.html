@@ -1,1213 +1,2170 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Briefing de Design Educacional</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Briefing — Design Educacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
+/* ═══════════════════════════════════════════════
+   KOSMOS TOKENS — Figma: Kosmos Content Studio
+═══════════════════════════════════════════════ */
+:root {
+  --brand-darkest:  #4D2673;
+  --brand-dark:     #5F16BE;
+  --brand-normal:   #8A38F5;
+  --brand-light:    #C79EFA;
+  --brand-lightest: #E7D7FB;
+
+  --pink-normal:    #D74298;
+  --teal-normal:    #1B8E98;
+  --teal-light:     #95D5DA;
+  --teal-lightest:  #CDEDEE;
+  --coral-normal:   #E84D30;
+
+  --n00: #FFFFFF;
+  --n05: #F8FAFC;
+  --n10: #F1F5F9;
+  --n20: #E2E8F0;
+  --n30: #CAD5E2;
+  --n40: #90A1B9;
+  --n50: #62748E;
+  --n60: #47556A;
+  --n70: #374252;
+  --n80: #242B36;
+  --n90: #171B23;
+  --n100:#0A0B10;
+
+  --success-light:  #D0F1E5;
+  --success-normal: #008555;
+  --warning-light:  #FFF0C2;
+  --warning-normal: #DB7C00;
+  --danger-light:   #FBDAE0;
+  --danger-normal:  #B21A33;
+  --info-light:     #D8E9FD;
+  --info-normal:    #0C71E4;
+  --focus:          #3E98FE;
+
+  --font: 'Inter', sans-serif;
+
+  --fs-xxxs: 11px;
+  --fs-xxs:  13px;
+  --fs-xs:   15px;
+  --fs-sm:   18px;
+  --fs-md:   22px;
+  --fs-lg:   28px;
+
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  --shadow-sm: 0 1px 3px rgba(10,11,16,.08), 0 1px 2px rgba(10,11,16,.06);
+  --shadow-md: 0 4px 16px rgba(10,11,16,.10), 0 2px 4px rgba(10,11,16,.06);
+  --shadow-lg: 0 12px 40px rgba(10,11,16,.14), 0 4px 8px rgba(10,11,16,.08);
+}
+
+/* ─── Reset ─── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#f5f5f7;--surface:#fff;--surface2:#f9f9fb;
-  --border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.18);
-  --focus:rgba(0,122,255,.55);--focusring:rgba(0,122,255,.14);
-  --text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;
-  --accent:#007aff;--accentbg:rgba(0,122,255,.08);--accenth:#0071eb;
-  --danger:#ff3b30;--success:#34c759;
-  --r1:8px;--r2:12px;--r3:16px;--r4:20px;
-  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
-  --f:-apple-system,'SF Pro Text',BlinkMacSystemFont,'Helvetica Neue',sans-serif;
-  --ease:200ms cubic-bezier(.25,.46,.45,.94);
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  font-size:var(--fs-xs);
+  color:var(--n70);
+  background:var(--n10);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
 }
-html{font-size:16px;-webkit-font-smoothing:antialiased}
-body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh}
 
-/* SHELL */
-.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
-
-/* SIDEBAR */
-.sidebar{
-  background:rgba(255,255,255,.8);
-  backdrop-filter:saturate(180%) blur(20px);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-right:1px solid var(--border);
-  padding:48px 0 32px;
-  position:sticky;top:0;height:100vh;overflow-y:auto;
-  display:flex;flex-direction:column
+/* ─── Page layout ─── */
+.page{
+  display:grid;
+  grid-template-rows:56px 1fr;
+  min-height:100vh;
 }
-.sb-head{padding:0 24px 28px;border-bottom:1px solid var(--border);margin-bottom:8px}
-.sb-logo{
-  width:38px;height:38px;background:var(--text);border-radius:10px;
-  display:flex;align-items:center;justify-content:center;margin-bottom:14px
+
+/* ─── Topbar ─── */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--n00);
+  border-bottom:1px solid var(--n20);
+  display:flex;align-items:center;
+  padding:0 var(--sp-6);
+  gap:var(--sp-4);
 }
-.sb-logo svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
-.sb-head h1{font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1.35}
-.sb-head p{font-size:11px;color:var(--text2);margin-top:3px}
-
-.nav{list-style:none;padding:8px 12px;flex:1}
-.ni{
-  display:flex;align-items:center;gap:10px;
-  padding:9px 12px;border-radius:var(--r1);cursor:pointer;
-  transition:background var(--ease);margin-bottom:2px
+.topbar-logo{
+  width:28px;height:28px;
+  background:var(--brand-normal);
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
 }
-.ni:hover:not(.active){background:rgba(0,0,0,.04)}
-.ni.active{background:var(--accentbg)}
-.ni .num{
-  width:22px;height:22px;border-radius:50%;
-  background:var(--border);display:flex;align-items:center;justify-content:center;
-  font-size:11px;font-weight:600;color:var(--text2);flex-shrink:0;
-  transition:all var(--ease)
+.topbar-logo svg{width:16px;height:16px}
+.topbar-title{
+  font-size:var(--fs-xxs);
+  font-weight:600;
+  color:var(--n80);
+  flex:1;
 }
-.ni.active .num{background:var(--accent);color:#fff}
-.ni.done .num{background:var(--success);color:#fff}
-.ni .lbl{font-size:13.5px;color:var(--text2);transition:color var(--ease)}
-.ni.active .lbl{color:var(--accent);font-weight:500}
-.ni .chk{margin-left:auto;width:14px;height:14px;opacity:0;transition:opacity var(--ease);color:var(--success)}
-.ni.done .chk{opacity:1}
-
-.progwrap{padding:20px 24px 0;border-top:1px solid var(--border);margin-top:auto}
-.progmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:8px}
-.progtrack{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
-.progfill{height:100%;background:var(--accent);border-radius:2px;transition:width 400ms cubic-bezier(.25,.46,.45,.94)}
-
-/* MAIN */
-.main{padding:48px 56px;max-width:780px}
-
-/* SECTION */
-.sec{display:none;animation:up 280ms cubic-bezier(.25,.46,.45,.94)}
-.sec.active{display:block}
-@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.sectitle{font-size:28px;font-weight:600;letter-spacing:-.5px;line-height:1.2;margin-bottom:6px}
-.secdesc{font-size:15px;color:var(--text2);margin-bottom:36px;line-height:1.5}
-
-/* CARD */
-.card{background:var(--surface);border-radius:var(--r3);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;box-shadow:var(--sh)}
-.card-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.card-head h3{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
-.card-body{padding:20px;display:flex;flex-direction:column;gap:18px}
-
-/* FIELDS */
-.field{display:flex;flex-direction:column;gap:6px}
-.field>label{font-size:13px;font-weight:500;color:var(--text)}
-.hint{font-size:12px;color:var(--text3);margin-top:-2px}
-.field input[type=text],.field input[type=date],.field input[type=url],.field input[type=number],.field textarea{
-  width:100%;padding:10px 14px;font-family:var(--f);font-size:15px;
-  color:var(--text);background:var(--surface2);
-  border:1px solid var(--border);border-radius:var(--r1);outline:none;
-  transition:border-color var(--ease),box-shadow var(--ease),background var(--ease);
-  -webkit-appearance:none
-}
-.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
-.field input:focus,.field textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focusring);background:var(--surface)}
-.field textarea{resize:vertical;min-height:88px;line-height:1.5}
-.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-
-/* PILLS (radio) */
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pills label{
+.topbar-save{
   display:flex;align-items:center;gap:6px;
-  padding:7px 14px;font-size:13.5px;color:var(--text2);
-  border:1px solid var(--border);border-radius:100px;
-  cursor:pointer;transition:all var(--ease);background:var(--surface2);user-select:none
+  font-size:var(--fs-xxxs);
+  color:var(--n40);
 }
-.pills label:hover{border-color:var(--border2);color:var(--text)}
-.pills label:has(input:checked){background:var(--text);color:#fff;border-color:var(--text);font-weight:500}
-.pills input{display:none}
-
-/* CHIPS (checkbox) */
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chips label{
-  display:flex;align-items:center;gap:6px;
-  padding:7px 14px;font-size:13.5px;color:var(--text2);
-  border:1px solid var(--border);border-radius:100px;
-  cursor:pointer;transition:all var(--ease);background:var(--surface2);user-select:none
+.save-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--n30);
+  transition:background .3s;
 }
-.chips label:hover{border-color:var(--border2);color:var(--text)}
-.chips label:has(input:checked){background:var(--accentbg);border-color:rgba(0,122,255,.35);color:var(--accent);font-weight:500}
-.chips input{display:none}
+.save-dot.saved{background:var(--success-normal)}
 
-/* TOGGLE ROWS */
-.trow{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
-.trow:last-child{border-bottom:none;padding-bottom:0}
-.trow:first-child{padding-top:0}
-.tinfo .tlabel{font-size:15px;color:var(--text)}
-.tinfo .tdesc{font-size:12px;color:var(--text3);margin-top:1px}
-
-/* CONDITIONAL */
-.cond{display:none;flex-direction:column;gap:8px;padding:14px;background:var(--surface2);border-radius:var(--r1);border:1px solid var(--border);margin-top:8px}
-.cond.on{display:flex;animation:up 200ms ease}
-
-/* MODAL */
-.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center}
-.moverlay.open{display:flex}
-.mbox{background:var(--surface);border-radius:var(--r4);padding:28px;max-width:380px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,.2);animation:up 220ms cubic-bezier(.25,.46,.45,.94)}
-.mbox.wide{max-width:480px}
-.mhead{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.micon{width:44px;height:44px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.mtitle{font-size:15px;font-weight:600;color:var(--text)}
-.msub{font-size:12px;color:var(--text2);margin-top:2px}
-.minput{width:100%;padding:11px 14px;font-family:var(--f);font-size:15px;border:1px solid var(--border);border-radius:var(--r1);outline:none;background:var(--surface2);color:var(--text);margin-bottom:10px;transition:border-color var(--ease),box-shadow var(--ease)}
-.minput:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focusring)}
-.merr{font-size:12px;color:var(--danger);margin-bottom:14px;display:none}
-.merr.show{display:block}
-.mfoot{display:flex;justify-content:flex-end;gap:8px}
-
-/* EDIT LIST ITEMS */
-.eitem{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r1);background:var(--surface2);font-size:14px;color:var(--text)}
-.eitem .xbtn{width:24px;height:24px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:var(--text3);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:all var(--ease);flex-shrink:0;padding:0;font-family:var(--f)}
-.eitem .xbtn:hover{background:rgba(255,59,48,.1);color:var(--danger)}
-
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;font-family:var(--f);font-size:15px;font-weight:500;border-radius:100px;border:none;cursor:pointer;transition:all var(--ease)}
-.btn svg{width:16px;height:16px}
-.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
-.btn-ghost:hover{background:rgba(0,0,0,.05);color:var(--text)}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:var(--accenth)}
-.btn-primary:active{transform:scale(.97)}
-.btn-dark{background:var(--text);color:#fff}
-.btn-dark:hover{background:#3a3a3c}
-.iconbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;font-family:var(--f);font-size:12px;font-weight:400;color:var(--text2);border:1px solid var(--border);border-radius:100px;background:transparent;cursor:pointer;transition:all var(--ease)}
-.iconbtn:hover{background:rgba(0,0,0,.05)}
-.iconbtn svg{width:12px;height:12px}
-
-/* NAV ACTIONS */
-.navact{display:flex;align-items:center;justify-content:space-between;margin-top:40px;padding-top:24px;border-top:1px solid var(--border)}
-
-/* TOAST */
-.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(28,28,30,.92);color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 280ms cubic-bezier(.25,.46,.45,.94);backdrop-filter:blur(12px);white-space:nowrap;z-index:2000}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* MOBILE */
-@media(max-width:768px){
-  .shell{grid-template-columns:1fr}
-  .sidebar{position:relative;height:auto;padding:20px 0 12px;flex-direction:row;overflow-x:auto;overflow-y:visible}
-  .sb-head,.progwrap{display:none}
-  .nav{display:flex;flex-direction:row;padding:0 16px;flex:1;margin-bottom:0}
-  .ni{padding:7px 14px;white-space:nowrap}
-  .main{padding:24px 20px;max-width:100%}
-  .twocol{grid-template-columns:1fr}
-  .sectitle{font-size:22px}
+/* ─── Content wrapper ─── */
+.wrapper{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  max-width:1160px;
+  width:100%;
+  margin:0 auto;
+  padding:var(--sp-6);
+  gap:var(--sp-6);
+  align-items:start;
 }
 
-/* ══════════════════════════════════════
-   PRINT — all sections visible, legible
-   ══════════════════════════════════════ */
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-
-  /* Hide chrome */
-  .sidebar,.navact,.toast,.moverlay,#editBtn{display:none!important}
-
-  /* Reset layout */
-  html,body{background:#fff!important;font-size:11pt;color:#1d1d1f!important}
-  .shell{display:block!important}
-  .main{padding:18px 24px!important;max-width:100%!important;width:100%!important}
-
-  /* Show ALL sections */
-  .sec{display:block!important;margin-bottom:24pt!important;page-break-after:auto}
-
-  /* Section titles */
-  .eyebrow{display:none!important}
-  .sectitle{font-size:16pt!important;font-weight:700!important;margin-bottom:4pt!important;color:#1d1d1f!important}
-  .secdesc{font-size:9.5pt!important;color:#6e6e73!important;margin-bottom:12pt!important}
-
-  /* Cards */
-  .card{
-    border:1pt solid #c7c7cc!important;border-radius:6pt!important;
-    box-shadow:none!important;margin-bottom:10pt!important;
-    page-break-inside:avoid;break-inside:avoid;overflow:visible!important
-  }
-  .card-head{
-    background:#f5f5f7!important;padding:8pt 14pt!important;
-    border-bottom:1pt solid #c7c7cc!important
-  }
-  .card-head h3{font-size:8pt!important;font-weight:700!important;color:#6e6e73!important;text-transform:uppercase!important;letter-spacing:.06em!important}
-  .card-body{padding:12pt 14pt!important;gap:10pt!important}
-
-  /* Labels */
-  .field>label{font-size:9.5pt!important;font-weight:600!important;color:#1d1d1f!important;margin-bottom:3pt!important;display:block!important}
-  .hint{font-size:8pt!important;color:#aeaeb2!important;display:block!important;margin-bottom:4pt!important}
-
-  /* Inputs / textareas */
-  .field input[type=text],
-  .field input[type=date],
-  .field input[type=url],
-  .field input[type=number],
-  .field textarea{
-    border:1pt solid #c7c7cc!important;border-radius:4pt!important;
-    padding:5pt 9pt!important;font-size:10pt!important;
-    background:#fff!important;color:#1d1d1f!important;
-    width:100%!important;display:block!important;box-shadow:none!important
-  }
-  .field textarea{min-height:40pt!important}
-
-  /* Pills (radio) — show as outlined pills; checked = black fill */
-  .pills{display:flex!important;flex-wrap:wrap!important;gap:5pt!important}
-  .pills label{
-    display:inline-flex!important;align-items:center!important;
-    padding:4pt 10pt!important;border:1pt solid #c7c7cc!important;
-    border-radius:100pt!important;font-size:9pt!important;
-    color:#1d1d1f!important;background:#fff!important;page-break-inside:avoid!important
-  }
-  .pills label:has(input:checked){background:#1d1d1f!important;color:#fff!important;border-color:#1d1d1f!important;font-weight:600!important}
-  .pills input{display:inline-block!important;width:9pt!important;height:9pt!important;margin-right:3pt!important;accent-color:#1d1d1f!important}
-
-  /* Chips (checkbox) — same treatment */
-  .chips{display:flex!important;flex-wrap:wrap!important;gap:5pt!important}
-  .chips label{
-    display:inline-flex!important;align-items:center!important;
-    padding:4pt 10pt!important;border:1pt solid #c7c7cc!important;
-    border-radius:100pt!important;font-size:9pt!important;
-    color:#1d1d1f!important;background:#fff!important;page-break-inside:avoid!important
-  }
-  .chips label:has(input:checked){background:#1d1d1f!important;color:#fff!important;border-color:#1d1d1f!important;font-weight:600!important}
-  .chips input{display:inline-block!important;width:9pt!important;height:9pt!important;margin-right:3pt!important;accent-color:#1d1d1f!important}
-
-  /* Toggle rows */
-  .trow{
-    display:flex!important;align-items:center!important;
-    justify-content:space-between!important;
-    padding:8pt 0!important;border-bottom:1pt solid #e5e5ea!important
-  }
-  .trow:last-child{border-bottom:none!important}
-  .tlabel{font-size:10pt!important;color:#1d1d1f!important;font-weight:500!important}
-  .tdesc{font-size:8pt!important;color:#aeaeb2!important}
-
-  /* Conditional blocks — always show in print */
-  .cond{
-    display:flex!important;flex-direction:column!important;gap:6pt!important;
-    padding:8pt!important;border:1pt solid #e5e5ea!important;
-    border-radius:4pt!important;margin-top:5pt!important;background:#f9f9fb!important
-  }
-
-  /* Two-col layout */
-  .twocol{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10pt!important}
-
-  /* Formats dynamic list */
-  #formatsList{display:flex!important;flex-wrap:wrap!important;gap:5pt!important}
-
-  /* Success/export card at bottom — hide */
-  .endcard{display:none!important}
+/* ─── LEFT PANEL ─── */
+.left-panel{
+  position:sticky;
+  top:calc(56px + var(--sp-6));
 }
+
+/* Project summary card */
+.summary-card{
+  background:var(--n00);
+  border:1px solid var(--n20);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:var(--sp-4);
+}
+.summary-header{
+  padding:var(--sp-4) var(--sp-5);
+  background:linear-gradient(135deg, var(--brand-normal) 0%, var(--brand-dark) 100%);
+}
+.summary-header-label{
+  font-size:var(--fs-xxxs);
+  font-weight:600;
+  color:rgba(255,255,255,.7);
+  text-transform:uppercase;
+  letter-spacing:.8px;
+}
+.summary-project-name{
+  font-size:var(--fs-xs);
+  font-weight:700;
+  color:var(--n00);
+  margin-top:2px;
+  min-height:20px;
+}
+.summary-body{
+  padding:var(--sp-4) var(--sp-5);
+  display:flex;
+  flex-direction:column;
+  gap:var(--sp-3);
+}
+.summary-row{
+  display:flex;flex-direction:column;gap:2px;
+}
+.summary-key{
+  font-size:var(--fs-xxxs);
+  color:var(--n40);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+.summary-val{
+  font-size:var(--fs-xxs);
+  color:var(--n70);
+  font-weight:500;
+  min-height:16px;
+}
+.summary-val.empty{color:var(--n30)}
+
+/* Progress */
+.progress-card{
+  background:var(--n00);
+  border:1px solid var(--n20);
+  border-radius:var(--r-lg);
+  padding:var(--sp-4) var(--sp-5);
+  box-shadow:var(--shadow-sm);
+  margin-bottom:var(--sp-3);
+}
+.progress-top{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:var(--sp-2);
+}
+.progress-label{font-size:var(--fs-xxxs);font-weight:600;color:var(--n60)}
+.progress-pct{font-size:var(--fs-xxxs);font-weight:700;color:var(--brand-normal)}
+.progress-bar{
+  height:5px;
+  background:var(--n20);
+  border-radius:var(--r-pill);
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--brand-normal),var(--brand-light));
+  border-radius:var(--r-pill);
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* Nav menu */
+.nav-menu{
+  background:var(--n00);
+  border:1px solid var(--n20);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.nav-item{
+  display:flex;align-items:center;gap:var(--sp-3);
+  padding:10px var(--sp-4);
+  border:none;background:none;
+  width:100%;text-align:left;
+  cursor:pointer;
+  transition:background .12s;
+  border-bottom:1px solid var(--n10);
+  position:relative;
+}
+.nav-item:last-child{border-bottom:none}
+.nav-item:hover{background:var(--n05)}
+.nav-item.active{background:var(--brand-lightest)}
+.nav-item.active::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;
+  width:3px;
+  background:var(--brand-normal);
+  border-radius:0 2px 2px 0;
+}
+.nav-icon{
+  width:28px;height:28px;
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  background:var(--n10);
+  font-size:13px;
+  transition:background .12s;
+}
+.nav-item.active .nav-icon{background:var(--brand-lightest)}
+.nav-item.completed .nav-icon{background:var(--success-light)}
+.nav-text{flex:1}
+.nav-name{
+  font-size:var(--fs-xxs);
+  font-weight:500;
+  color:var(--n60);
+  line-height:1.3;
+}
+.nav-item.active .nav-name{color:var(--brand-dark);font-weight:600}
+.nav-item.completed .nav-name{color:var(--success-normal)}
+.nav-check{
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--success-normal);
+  color:var(--n00);
+  display:none;align-items:center;justify-content:center;
+  font-size:9px;
+  flex-shrink:0;
+}
+.nav-item.completed .nav-check{display:flex}
+
+/* ─── RIGHT PANEL ─── */
+.right-panel{}
+
+/* Section */
+.section{display:none}
+.section.active{display:block;animation:slideIn .2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.section-header{
+  margin-bottom:var(--sp-5);
+}
+.section-eyebrow{
+  font-size:var(--fs-xxxs);
+  font-weight:600;
+  color:var(--brand-normal);
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  margin-bottom:var(--sp-1);
+}
+.section-title{
+  font-size:var(--fs-lg);
+  font-weight:800;
+  color:var(--n90);
+  line-height:1.2;
+  margin-bottom:var(--sp-1);
+}
+.section-desc{
+  font-size:var(--fs-xxs);
+  color:var(--n40);
+  line-height:1.6;
+}
+
+/* Card block */
+.card{
+  background:var(--n00);
+  border:1px solid var(--n20);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:var(--sp-4);
+  transition:box-shadow .15s;
+}
+.card:hover{box-shadow:var(--shadow-md)}
+
+.card-head{
+  padding:var(--sp-4) var(--sp-5);
+  border-bottom:1px solid var(--n10);
+  display:flex;align-items:center;gap:var(--sp-3);
+}
+.card-head-icon{
+  width:32px;height:32px;
+  border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;
+  flex-shrink:0;
+}
+.card-head-title{
+  font-size:var(--fs-xxs);
+  font-weight:700;
+  color:var(--n80);
+}
+.card-body{
+  padding:var(--sp-5);
+  display:flex;
+  flex-direction:column;
+  gap:var(--sp-5);
+}
+
+/* ─── Form elements ─── */
+.field{display:flex;flex-direction:column;gap:var(--sp-1)}
+.field-label{
+  font-size:var(--fs-xxs);
+  font-weight:600;
+  color:var(--n70);
+}
+.field-hint{
+  font-size:var(--fs-xxxs);
+  color:var(--n40);
+  margin-top:1px;
+}
+.field-input{
+  font-family:var(--font);
+  font-size:var(--fs-xxs);
+  color:var(--n80);
+  background:var(--n00);
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-md);
+  padding:10px var(--sp-4);
+  width:100%;
+  outline:none;
+  transition:border-color .15s,box-shadow .15s;
+  line-height:1.5;
+}
+.field-input::placeholder{color:var(--n30)}
+.field-input:hover:not(:focus){border-color:var(--n30)}
+.field-input:focus{
+  border-color:var(--brand-normal);
+  box-shadow:0 0 0 3px rgba(138,56,245,.12);
+}
+textarea.field-input{resize:vertical;min-height:80px}
+select.field-input{
+  cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none'%3E%3Cpath stroke='%2390A1B9' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:36px;
+}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--sp-4)}
+
+/* Chip group */
+.chip-group{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip label{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 14px;
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-pill);
+  font-size:var(--fs-xxs);
+  font-weight:500;
+  color:var(--n50);
+  cursor:pointer;
+  transition:all .12s;
+  user-select:none;
+  white-space:nowrap;
+}
+.chip label:hover{border-color:var(--brand-light);color:var(--brand-dark);background:var(--brand-lightest)}
+.chip input:checked+label{
+  border-color:var(--brand-normal);
+  background:var(--brand-lightest);
+  color:var(--brand-dark);
+  font-weight:600;
+}
+.chip input:checked+label::before{
+  content:'✓';
+  font-size:10px;
+  font-weight:700;
+}
+
+/* Segmented (radio visual) */
+.seg-group{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.seg{position:relative}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg label{
+  display:inline-flex;align-items:center;
+  padding:8px 16px;
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-md);
+  font-size:var(--fs-xxs);
+  font-weight:500;
+  color:var(--n50);
+  cursor:pointer;
+  transition:all .12s;
+  user-select:none;
+}
+.seg label:hover{border-color:var(--brand-light);color:var(--brand-dark);background:var(--brand-lightest)}
+.seg input:checked+label{
+  border-color:var(--brand-normal);
+  background:var(--brand-lightest);
+  color:var(--brand-dark);
+  font-weight:600;
+  box-shadow:0 0 0 3px rgba(138,56,245,.08);
+}
+
+/* Toggle row */
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--sp-3) var(--sp-4);
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-md);
+  gap:var(--sp-4);
+  transition:border-color .12s;
+}
+.toggle-row:has(.sw-input:checked){
+  border-color:var(--brand-light);
+  background:var(--brand-lightest);
+}
+.toggle-info{flex:1}
+.toggle-label{font-size:var(--fs-xxs);font-weight:600;color:var(--n70)}
+.toggle-desc{font-size:var(--fs-xxxs);color:var(--n40);margin-top:2px}
+.sw{position:relative;width:38px;height:22px;flex-shrink:0}
+.sw-input{opacity:0;width:0;height:0;position:absolute}
+.sw-track{
+  position:absolute;inset:0;
+  background:var(--n20);
+  border-radius:var(--r-pill);
+  cursor:pointer;
+  transition:background .2s;
+}
+.sw-track::before{
+  content:'';
+  position:absolute;left:3px;top:3px;
+  width:16px;height:16px;
+  background:var(--n00);
+  border-radius:50%;
+  transition:transform .2s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.sw-input:checked+.sw-track{background:var(--brand-normal)}
+.sw-input:checked+.sw-track::before{transform:translateX(16px)}
+
+/* Number input small */
+.input-sm{max-width:90px}
+
+/* ─── Section footer ─── */
+.section-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:var(--sp-5);
+  border-top:1px solid var(--n20);
+  margin-top:var(--sp-2);
+}
+
+/* ─── Buttons (Kosmos Button CTA) ─── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:none;border-radius:var(--r-pill);
+  font-family:var(--font);font-size:var(--fs-xxs);font-weight:600;
+  cursor:pointer;transition:all .15s;outline:none;
+  padding:10px var(--sp-6);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+.btn svg{flex-shrink:0}
+
+.btn-primary{background:var(--brand-normal);color:var(--n00)}
+.btn-primary:hover{background:var(--brand-dark);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-primary:active{transform:none}
+
+.btn-outline{background:transparent;color:var(--brand-normal);border:1.5px solid var(--brand-normal)}
+.btn-outline:hover{background:var(--brand-lightest)}
+
+.btn-ghost{background:transparent;color:var(--n50);border:1.5px solid var(--n20)}
+.btn-ghost:hover{background:var(--n10);color:var(--n70)}
+
+.btn-danger{background:var(--danger-normal);color:var(--n00)}
+.btn-sm{font-size:var(--fs-xxxs);padding:7px var(--sp-4)}
+
+/* ─── Format tag editor ─── */
+.format-tags{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+.ftag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--n05);
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-pill);
+  padding:5px 12px;
+  font-size:var(--fs-xxs);
+  font-weight:500;
+  color:var(--n60);
+  cursor:pointer;
+  transition:all .12s;
+  user-select:none;
+}
+.ftag.selected{
+  background:var(--brand-lightest);
+  border-color:var(--brand-normal);
+  color:var(--brand-dark);
+  font-weight:600;
+}
+.ftag.selected::before{content:'✓ ';font-size:10px;font-weight:700}
+.ftag:hover:not(.selected){border-color:var(--n30);background:var(--n10)}
+
+/* ─── MODAL ─── */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(10,11,16,.55);
+  backdrop-filter:blur(2px);
+  align-items:center;justify-content:center;
+  padding:var(--sp-6);
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--n00);
+  border-radius:var(--r-xl);
+  box-shadow:var(--shadow-lg);
+  width:100%;max-width:520px;
+  overflow:hidden;
+  animation:modalIn .18s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-head{
+  padding:var(--sp-5) var(--sp-6);
+  border-bottom:1px solid var(--n10);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:var(--fs-sm);font-weight:700;color:var(--n90)}
+.modal-close{
+  width:28px;height:28px;border-radius:var(--r-sm);
+  border:none;background:var(--n10);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--n50);font-size:16px;
+  transition:background .12s;
+}
+.modal-close:hover{background:var(--n20)}
+.modal-body{padding:var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-4)}
+.modal-foot{
+  padding:var(--sp-4) var(--sp-6) var(--sp-5);
+  display:flex;justify-content:flex-end;gap:var(--sp-2);
+  border-top:1px solid var(--n10);
+}
+
+/* EXPORT MODAL */
+.export-tabs{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-4)}
+.etab{
+  padding:6px 14px;
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-pill);
+  font-size:var(--fs-xxxs);
+  font-weight:600;
+  color:var(--n50);
+  cursor:pointer;
+  background:none;
+  transition:all .12s;
+  display:flex;align-items:center;gap:5px;
+}
+.etab:hover{border-color:var(--n30);background:var(--n05)}
+.etab.active{border-color:var(--brand-normal);background:var(--brand-lightest);color:var(--brand-dark)}
+
+.export-preview{
+  background:var(--n05);
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-md);
+  padding:var(--sp-4) var(--sp-5);
+  font-size:var(--fs-xxs);
+  color:var(--n70);
+  line-height:1.7;
+  white-space:pre-wrap;
+  max-height:320px;
+  overflow-y:auto;
+  font-family:monospace;
+}
+.export-actions{
+  display:flex;gap:var(--sp-2);
+  margin-top:var(--sp-3);
+  flex-wrap:wrap;
+}
+.deep-link-row{
+  display:flex;gap:var(--sp-2);
+  align-items:center;
+  margin-top:var(--sp-2);
+}
+.deep-link-row .field-input{flex:1;font-size:var(--fs-xxxs)}
+
+/* Format editor list */
+.feditor-list{
+  display:flex;flex-direction:column;gap:var(--sp-2);
+  max-height:240px;overflow-y:auto;
+}
+.feditor-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px var(--sp-4);
+  background:var(--n05);border:1px solid var(--n20);
+  border-radius:var(--r-md);
+}
+.feditor-name{font-size:var(--fs-xxs);color:var(--n70)}
+.feditor-rm{
+  border:none;background:none;cursor:pointer;
+  color:var(--n40);font-size:15px;
+  padding:0 4px;transition:color .12s;
+}
+.feditor-rm:hover{color:var(--danger-normal)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:var(--sp-6);right:var(--sp-6);z-index:400;
+  background:var(--n90);color:var(--n00);
+  font-size:var(--fs-xxs);font-weight:500;
+  padding:var(--sp-3) var(--sp-5);
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-lg);
+  opacity:0;transform:translateY(8px);
+  transition:opacity .2s,transform .2s;
+  pointer-events:none;
+  display:flex;align-items:center;gap:var(--sp-2);
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Divider */
+.divider{
+  height:1px;background:var(--n10);
+  margin:0 calc(-1 * var(--sp-5));
+}
+
+/* Inline row fields */
+.inline-row{display:flex;align-items:center;gap:var(--sp-4)}
+
+/* ─── Responsivo ─── */
+@media(max-width:800px){
+  .wrapper{grid-template-columns:1fr;padding:var(--sp-4)}
+  .left-panel{position:static}
+  .summary-card{display:none}
+  .nav-menu{display:flex;overflow-x:auto;border-radius:var(--r-lg)}
+  .nav-item{flex:0 0 auto;padding:var(--sp-3);border-bottom:none;border-right:1px solid var(--n10)}
+  .nav-text{display:none}
+  .nav-icon{width:24px;height:24px;font-size:12px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+}
+
+/* Senha erro */
+.error-msg{color:var(--danger-normal);font-size:var(--fs-xxxs);margin-top:var(--sp-1)}
+
+/* ─── Asset expand panel ─── */
+.asset-block{
+  border:1.5px solid var(--n20);
+  border-radius:var(--r-md);
+  overflow:hidden;
+  transition:border-color .15s;
+}
+.asset-block.open{border-color:var(--brand-light)}
+.asset-toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--sp-3) var(--sp-4);
+  gap:var(--sp-4);
+  transition:background .12s;
+  cursor:default;
+}
+.asset-block.open .asset-toggle-row{
+  background:var(--brand-lightest);
+  border-bottom:1.5px solid var(--brand-light);
+}
+.asset-info{flex:1}
+.asset-label{font-size:var(--fs-xxs);font-weight:600;color:var(--n70)}
+.asset-desc{font-size:var(--fs-xxxs);color:var(--n40);margin-top:2px}
+.asset-block.open .asset-label{color:var(--brand-dark)}
+
+.asset-expand{
+  display:none;
+  padding:var(--sp-4) var(--sp-4) var(--sp-4);
+  background:var(--n00);
+  flex-direction:column;
+  gap:var(--sp-3);
+}
+.asset-block.open .asset-expand{display:flex}
+
+/* file drop zone */
+.file-zone{
+  display:flex;align-items:center;gap:var(--sp-3);
+  padding:var(--sp-3) var(--sp-4);
+  border:1.5px dashed var(--n30);
+  border-radius:var(--r-md);
+  background:var(--n05);
+  cursor:pointer;
+  transition:all .12s;
+  position:relative;
+  overflow:hidden;
+}
+.file-zone:hover{border-color:var(--brand-light);background:var(--brand-lightest)}
+.file-zone input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+}
+.file-zone-icon{
+  width:32px;height:32px;border-radius:var(--r-sm);
+  background:var(--n20);display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;transition:background .12s;
+}
+.file-zone:hover .file-zone-icon{background:var(--brand-lightest)}
+.file-zone-text{flex:1}
+.file-zone-title{font-size:var(--fs-xxs);font-weight:600;color:var(--n60)}
+.file-zone-hint{font-size:var(--fs-xxxs);color:var(--n40)}
+.file-list{display:flex;flex-direction:column;gap:var(--sp-1);margin-top:var(--sp-1)}
+.file-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--n10);border:1px solid var(--n20);
+  border-radius:var(--r-pill);padding:4px 10px;
+  font-size:var(--fs-xxxs);color:var(--n60);font-weight:500;max-width:100%;
+}
+.file-pill span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px;
+}
+.file-rm{
+  background:none;border:none;cursor:pointer;
+  color:var(--n40);font-size:13px;padding:0 2px;flex-shrink:0;
+  transition:color .12s;line-height:1;
+}
+.file-rm:hover{color:var(--danger-normal)}
 </style>
 </head>
 <body>
 
-<div class="shell">
+<div class="page">
 
-<!-- ── SIDEBAR ── -->
-<aside class="sidebar">
-  <div class="sb-head">
-    <div class="sb-logo">
-      <svg viewBox="0 0 24 24"><polyline points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-    </div>
-    <h1>Briefing de Design Educacional</h1>
-    <p>Dados salvos automaticamente</p>
+<!-- ── Topbar ── -->
+<header class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 16 16" fill="none">
+      <path d="M8 1.5L13.5 4.75V11.25L8 14.5L2.5 11.25V4.75L8 1.5Z" fill="white" opacity=".9"/>
+      <path d="M8 5L10.5 6.5V9.5L8 11L5.5 9.5V6.5L8 5Z" fill="white" opacity=".35"/>
+    </svg>
   </div>
-  <ul class="nav" id="navList">
-    <li class="ni active" onclick="goTo(0)">
-      <span class="num">1</span><span class="lbl">Projeto</span>
-      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    </li>
-    <li class="ni" onclick="goTo(1)">
-      <span class="num">2</span><span class="lbl">Público</span>
-      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    </li>
-    <li class="ni" onclick="goTo(2)">
-      <span class="num">3</span><span class="lbl">Formato</span>
-      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    </li>
-    <li class="ni" onclick="goTo(3)">
-      <span class="num">4</span><span class="lbl">Identidade</span>
-      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    </li>
-    <li class="ni" onclick="goTo(4)">
-      <span class="num">5</span><span class="lbl">Observações</span>
-      <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    </li>
-  </ul>
-  <div class="progwrap">
-    <div class="progmeta"><span id="progLbl">Seção 1 de 5</span><span id="progPct">20%</span></div>
-    <div class="progtrack"><div class="progfill" id="progFill" style="width:20%"></div></div>
+  <span class="topbar-title">Briefing de Design Educacional</span>
+  <div class="topbar-save">
+    <div class="save-dot" id="saveDot"></div>
+    <span id="saveLabel">—</span>
   </div>
-</aside>
+</header>
 
-<!-- ── MAIN ── -->
-<main class="main">
+<!-- ── Main ── -->
+<div class="wrapper">
 
-  <!-- MODAL: SENHA -->
-  <div class="moverlay" id="pwdOverlay" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="mbox">
-      <div class="mhead">
-        <div class="micon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+  <!-- LEFT -->
+  <aside class="left-panel">
+    <div class="summary-card">
+      <div class="summary-header">
+        <div class="summary-header-label">Projeto em andamento</div>
+        <div class="summary-project-name" id="sNome">—</div>
+      </div>
+      <div class="summary-body">
+        <div class="summary-row">
+          <span class="summary-key">Área</span>
+          <span class="summary-val" id="sArea">—</span>
         </div>
-        <div><div class="mtitle">Acesso restrito</div><div class="msub">Digite a senha para editar os formatos</div></div>
-      </div>
-      <input type="password" id="pwdInput" class="minput" placeholder="Senha"
-        onkeydown="if(event.key==='Enter')checkPwd()">
-      <div class="merr" id="pwdErr">Senha incorreta. Tente novamente.</div>
-      <div class="mfoot">
-        <button class="btn btn-ghost" style="padding:8px 18px;font-size:14px" onclick="document.getElementById('pwdOverlay').classList.remove('open')">Cancelar</button>
-        <button class="btn btn-primary" style="padding:8px 18px;font-size:14px" onclick="checkPwd()">Confirmar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: EDITOR DE FORMATOS -->
-  <div class="moverlay" id="editorOverlay" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="mbox wide">
-      <div class="mhead" style="margin-bottom:16px">
-        <div class="micon" style="background:rgba(0,122,255,.08)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <div class="summary-row">
+          <span class="summary-key">Prazo</span>
+          <span class="summary-val" id="sPrazo">—</span>
         </div>
-        <div><div class="mtitle">Editar lista de formatos</div><div class="msub">Clique no × para remover · adicione novos abaixo</div></div>
-      </div>
-      <div id="editList" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:14px;padding-right:2px"></div>
-      <div style="display:flex;gap:8px;margin-bottom:16px">
-        <input type="text" id="newFmt" placeholder="Novo formato..." class="minput" style="margin:0;flex:1"
-          onkeydown="if(event.key==='Enter')addFmt()">
-        <button class="btn btn-primary" style="padding:9px 18px;font-size:14px;flex-shrink:0" onclick="addFmt()">Adicionar</button>
-      </div>
-      <div class="mfoot">
-        <button class="btn btn-ghost" style="padding:8px 18px;font-size:14px" onclick="document.getElementById('editorOverlay').classList.remove('open')">Fechar</button>
-        <button class="btn btn-dark" style="padding:8px 18px;font-size:14px" onclick="saveFmts()">Salvar alterações</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════ SEÇÃO 1: PROJETO ═══════════════ -->
-  <div class="sec active" id="s0">
-    <div class="eyebrow">Seção 1 de 5</div>
-    <h2 class="sectitle">Informações do projeto</h2>
-    <p class="secdesc">Contexto geral, objetivo estratégico e prazo de entrega.</p>
-
-    <div class="card">
-      <div class="card-head"><h3>Identificação</h3></div>
-      <div class="card-body">
-        <div class="twocol">
-          <div class="field"><label>Nome do projeto</label><input type="text" id="nome" placeholder="Ex: Onboarding Comercial 2025"></div>
-          <div class="field"><label>Área demandante</label><input type="text" id="area" placeholder="Ex: Recursos Humanos"></div>
+        <div class="summary-row">
+          <span class="summary-key">Plataforma</span>
+          <span class="summary-val" id="sPlat">—</span>
         </div>
-        <div class="twocol">
-          <div class="field"><label>Responsável pelo conteúdo</label><input type="text" id="resp" placeholder="Nome e cargo"></div>
-          <div class="field"><label>Prazo desejado (go live)</label><input type="date" id="prazo"></div>
-        </div>
-        <div class="field"><label>Plataforma de publicação</label><input type="text" id="plat" placeholder="Ex: AICS / Content Studio, Moodle, LMS interno..."></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-head"><h3>Objetivo e escopo</h3></div>
-      <div class="card-body">
-        <div class="field"><label>Objetivo estratégico do projeto</label><textarea id="obj" placeholder="Qual problema de negócio esse treinamento resolve?"></textarea></div>
-        <div class="field"><label>Assunto / tópicos do projeto</label><textarea id="topicos" placeholder="Liste os principais tópicos ou módulos previstos"></textarea></div>
-        <div class="field">
-          <label>Obrigatoriedade regulatória?</label>
-          <div class="pills">
-            <label><input type="radio" name="reg" value="nao" checked> Não</label>
-            <label><input type="radio" name="reg" value="sim"> Sim</label>
+    <div class="progress-card">
+      <div class="progress-top">
+        <span class="progress-label">Preenchimento</span>
+        <span class="progress-pct" id="pctLabel">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="pctFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-item active" onclick="goTo(1)" data-s="1">
+        <span class="nav-icon">📋</span>
+        <span class="nav-text"><span class="nav-name">Projeto</span></span>
+        <span class="nav-check">✓</span>
+      </button>
+      <button class="nav-item" onclick="goTo(2)" data-s="2">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text"><span class="nav-name">Público</span></span>
+        <span class="nav-check">✓</span>
+      </button>
+      <button class="nav-item" onclick="goTo(3)" data-s="3">
+        <span class="nav-icon">🎬</span>
+        <span class="nav-text"><span class="nav-name">Formato</span></span>
+        <span class="nav-check">✓</span>
+      </button>
+      <button class="nav-item" onclick="goTo(4)" data-s="4">
+        <span class="nav-icon">🎨</span>
+        <span class="nav-text"><span class="nav-name">Identidade</span></span>
+        <span class="nav-check">✓</span>
+      </button>
+      <button class="nav-item" onclick="goTo(5)" data-s="5">
+        <span class="nav-icon">📝</span>
+        <span class="nav-text"><span class="nav-name">Observações</span></span>
+        <span class="nav-check">✓</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- RIGHT -->
+  <main class="right-panel">
+
+    <!-- ══ S1: Projeto ══ -->
+    <div class="section active" id="sec1">
+      <div class="section-header">
+        <div class="section-eyebrow">01 / 05 · Projeto</div>
+        <h1 class="section-title">Sobre o projeto</h1>
+        <p class="section-desc">Contexto geral, objetivo estratégico e prazo de entrega.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--brand-lightest)">🏷️</div>
+          <span class="card-head-title">Identificação</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="f-nome">Nome do projeto <span style="color:var(--brand-normal)">*</span></label>
+              <input class="field-input" id="f-nome" type="text" placeholder="Ex: Onboarding Corporativo 2025" oninput="syncSummary()"/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-area">Área demandante</label>
+              <input class="field-input" id="f-area" type="text" placeholder="Ex: RH, Compliance, Comercial" oninput="syncSummary()"/>
+            </div>
           </div>
-        </div>
-        <div class="field"><label>Link / arquivo de conteúdo</label><input type="url" id="contlink" placeholder="https://drive.google.com/..."></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════ SEÇÃO 2: PÚBLICO ═══════════════ -->
-  <div class="sec" id="s1">
-    <div class="eyebrow">Seção 2 de 5</div>
-    <h2 class="sectitle">Público e aprendizagem</h2>
-    <p class="secdesc">Perfil do aluno, objetivos de aprendizagem e tom de voz.</p>
-
-    <div class="card">
-      <div class="card-head"><h3>Perfil do aluno</h3></div>
-      <div class="card-body">
-        <div class="field"><label>Público-alvo / persona</label><textarea id="publico" placeholder="Cargo, perfil profissional, características relevantes..."></textarea></div>
-        <div class="twocol">
-          <div class="field"><label>Faixa etária estimada</label><input type="text" id="faixa" placeholder="Ex: 25–45 anos"></div>
-          <div class="field"><label>Formação predominante</label><input type="text" id="form" placeholder="Ex: Ensino médio, graduação..."></div>
-        </div>
-        <div class="field">
-          <label>Conhecimento anterior sobre o tema</label>
-          <div class="pills">
-            <label><input type="radio" name="conh" value="nenhum"> Nenhum</label>
-            <label><input type="radio" name="conh" value="basico"> Básico</label>
-            <label><input type="radio" name="conh" value="intermediario"> Intermediário</label>
-            <label><input type="radio" name="conh" value="avancado"> Avançado</label>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="f-resp">Responsável pelo conteúdo</label>
+              <input class="field-input" id="f-resp" type="text" placeholder="Nome do SME ou stakeholder"/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-prazo">Prazo desejado (go live)</label>
+              <input class="field-input" id="f-prazo" type="date" oninput="syncSummary()"/>
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label>Como o aluno fará o treinamento?</label>
-          <div class="pills">
-            <label><input type="radio" name="mod" value="auto"> Autoinstrucional</label>
-            <label><input type="radio" name="mod" value="sinc"> Síncrono (ao vivo)</label>
-            <label><input type="radio" name="mod" value="hibr"> Híbrido</label>
+          <div class="field">
+            <label class="field-label" for="f-plat">Plataforma de publicação</label>
+            <input class="field-input" id="f-plat" type="text" placeholder="Ex: LMS, Kosmos, Teams, YouTube…" oninput="syncSummary()"/>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-head"><h3>Objetivos e abordagem</h3></div>
-      <div class="card-body">
-        <div class="field"><label>Objetivo do treinamento</label><textarea id="objt" placeholder="O que o aluno deve saber, fazer ou ser ao final?"></textarea></div>
-        <div class="field">
-          <label>Tipo de abordagem / linguagem / mood</label>
-          <p class="hint">Selecione quantos quiser</p>
-          <div class="chips">
-            <label><input type="checkbox" value="seria"> Séria</label>
-            <label><input type="checkbox" value="extrov"> Extrovertida</label>
-            <label><input type="checkbox" value="did"> Didática</label>
-            <label><input type="checkbox" value="inf"> Informal</label>
-            <label><input type="checkbox" value="corp"> Corporativa</label>
-            <label><input type="checkbox" value="insp"> Inspiradora</label>
-            <label><input type="checkbox" value="tec"> Técnica</label>
-            <label><input type="checkbox" value="story"> Storytelling</label>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--teal-lightest)">🎯</div>
+          <span class="card-head-title">Objetivo e escopo</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="f-objest">Objetivo estratégico</label>
+            <div class="field-hint">O que este projeto resolve para o negócio?</div>
+            <textarea class="field-input" id="f-objest" placeholder="Descreva o objetivo de negócio…"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-topicos">Assunto / tópicos</label>
+            <textarea class="field-input" id="f-topicos" placeholder="Liste os principais temas a abordar…"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label">Obrigatoriedade regulatória?</label>
+            <div class="seg-group">
+              <div class="seg"><input type="radio" name="reg" id="reg-n" value="Não" checked/><label for="reg-n">Não</label></div>
+              <div class="seg"><input type="radio" name="reg" id="reg-s" value="Sim"/><label for="reg-s">Sim</label></div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-link">Link / arquivo de conteúdo</label>
+            <input class="field-input" id="f-link" type="url" placeholder="https://…"/>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ═══════════════ SEÇÃO 3: FORMATO ═══════════════ -->
-  <div class="sec" id="s2">
-    <div class="eyebrow">Seção 3 de 5</div>
-    <h2 class="sectitle">Formato e estrutura</h2>
-    <p class="secdesc">Produção, navegação, avaliação e gamificação.</p>
-
-    <div class="card">
-      <div class="card-head">
-        <h3>Formato de produção</h3>
-        <button class="iconbtn" id="editBtn" onclick="openPwdModal()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-          Editar lista
+      <div class="section-footer">
+        <span style="font-size:var(--fs-xxxs);color:var(--n40)">Seção 1 de 5</span>
+        <button class="btn btn-primary" onclick="next()">
+          Público e aprendizagem
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <div class="card-body">
-        <div class="field">
-          <label>Formato(s) do conteúdo</label>
-          <p class="hint">Selecione quantos quiser</p>
-          <div class="chips" id="formatsList"></div>
-        </div>
-        <div class="field" style="max-width:240px">
-          <label>Carga horária estimada</label>
-          <input type="text" id="carga" placeholder="Ex: 2h, 40min">
-        </div>
-      </div>
     </div>
 
-    <div class="card">
-      <div class="card-head"><h3>Navegação</h3></div>
-      <div class="card-body">
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Travamento</div></div>
-          <div class="pills">
-            <label><input type="radio" name="trav" value="menu"> Menu</label>
-            <label><input type="radio" name="trav" value="cont"> Conteúdo</label>
-            <label><input type="radio" name="trav" value="nao" checked> Livre</label>
-          </div>
-        </div>
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Menu de ancoragem</div></div>
-          <div class="pills">
-            <label><input type="radio" name="ancora" value="sim"> Sim</label>
-            <label><input type="radio" name="ancora" value="nao" checked> Não</label>
-          </div>
-        </div>
+    <!-- ══ S2: Público ══ -->
+    <div class="section" id="sec2">
+      <div class="section-header">
+        <div class="section-eyebrow">02 / 05 · Público</div>
+        <h1 class="section-title">Público e aprendizagem</h1>
+        <p class="section-desc">Perfil do aluno, objetivos de aprendizagem e tom de voz.</p>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-head"><h3>Avaliação</h3></div>
-      <div class="card-body">
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Certificado / Termo de aceite</div></div>
-          <div class="pills">
-            <label><input type="radio" name="cert" value="sim"> Sim</label>
-            <label><input type="radio" name="cert" value="nao" checked> Não</label>
-          </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:#EEF6FB">👥</div>
+          <span class="card-head-title">Perfil do aluno</span>
         </div>
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Avaliação final</div></div>
-          <div class="pills">
-            <label><input type="radio" name="aval" value="sim" onchange="tog('qtdq',true)"> Sim</label>
-            <label><input type="radio" name="aval" value="nao" checked onchange="tog('qtdq',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="qtdq">
-          <div class="field" style="max-width:200px"><label>Quantidade de questões</label><input type="number" min="1" placeholder="Ex: 10"></div>
-        </div>
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Exercício de fixação</div></div>
-          <div class="pills">
-            <label><input type="radio" name="fix" value="sim"> Sim</label>
-            <label><input type="radio" name="fix" value="nao" checked> Não</label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>Gamificação</h3></div>
-      <div class="card-body">
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Habilitar gamificação</div></div>
-          <div class="pills">
-            <label><input type="radio" name="game" value="sim" onchange="tog('gameel',true)"> Sim</label>
-            <label><input type="radio" name="game" value="nao" checked onchange="tog('gameel',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="gameel">
+        <div class="card-body">
           <div class="field">
-            <label>Elementos</label>
-            <div class="chips">
-              <label><input type="checkbox"> Placar</label>
-              <label><input type="checkbox"> Conquistas</label>
-              <label><input type="checkbox"> Badges</label>
-              <label><input type="checkbox"> Desafios</label>
+            <label class="field-label" for="f-persona">Público-alvo / persona</label>
+            <textarea class="field-input" id="f-persona" placeholder="Perfil dos colaboradores que farão o treinamento…"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="f-faixa">Faixa etária estimada</label>
+              <input class="field-input" id="f-faixa" type="text" placeholder="Ex: 25–45 anos"/>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-form">Formação predominante</label>
+              <input class="field-input" id="f-form" type="text" placeholder="Ex: Ensino Superior"/>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Conhecimento anterior sobre o tema</label>
+            <div class="seg-group">
+              <div class="seg"><input type="radio" name="conh" id="cn0" value="Nenhum" checked/><label for="cn0">Nenhum</label></div>
+              <div class="seg"><input type="radio" name="conh" id="cn1" value="Básico"/><label for="cn1">Básico</label></div>
+              <div class="seg"><input type="radio" name="conh" id="cn2" value="Intermediário"/><label for="cn2">Intermediário</label></div>
+              <div class="seg"><input type="radio" name="conh" id="cn3" value="Avançado"/><label for="cn3">Avançado</label></div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Modalidade de acesso</label>
+            <div class="seg-group">
+              <div class="seg"><input type="radio" name="modal" id="md0" value="Autoinstrucional" checked/><label for="md0">Autoinstrucional</label></div>
+              <div class="seg"><input type="radio" name="modal" id="md1" value="Síncrono (ao vivo)"/><label for="md1">Síncrono (ao vivo)</label></div>
+              <div class="seg"><input type="radio" name="modal" id="md2" value="Híbrido"/><label for="md2">Híbrido</label></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ═══════════════ SEÇÃO 4: IDENTIDADE ═══════════════ -->
-  <div class="sec" id="s3">
-    <div class="eyebrow">Seção 4 de 5</div>
-    <h2 class="sectitle">Identidade e branding</h2>
-    <p class="secdesc">Manuais, assets, referências e acessibilidade.</p>
-
-    <div class="card">
-      <div class="card-head"><h3>Manuais e diretrizes</h3></div>
-      <div class="card-body">
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Manual de identidade visual</div></div>
-          <div class="pills">
-            <label><input type="radio" name="miv" value="sim" onchange="tog('mivl',true)"> Sim</label>
-            <label><input type="radio" name="miv" value="nao" checked onchange="tog('mivl',false)"> Não</label>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--warning-light)">💡</div>
+          <span class="card-head-title">Objetivos e abordagem</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="f-objapren">Objetivo do treinamento</label>
+            <div class="field-hint">O que o aluno deverá ser capaz de fazer ao concluir?</div>
+            <textarea class="field-input" id="f-objapren" placeholder="Ao concluir, o aluno será capaz de…"></textarea>
           </div>
-        </div>
-        <div class="cond" id="mivl"><div class="field"><input type="url" placeholder="Link do arquivo (Drive, Dropbox...)"></div></div>
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Manual de voz e linguagem</div></div>
-          <div class="pills">
-            <label><input type="radio" name="mvoz" value="sim" onchange="tog('mvozl',true)"> Sim</label>
-            <label><input type="radio" name="mvoz" value="nao" checked onchange="tog('mvozl',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="mvozl"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>Assets</h3></div>
-      <div class="card-body">
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Tipografia</div><div class="tdesc">Arquivos de fonte enviados pelo cliente</div></div>
-          <div class="pills">
-            <label><input type="radio" name="tipo" value="sim" onchange="tog('tipol',true)"> Sim</label>
-            <label><input type="radio" name="tipo" value="nao" checked onchange="tog('tipol',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="tipol"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Banco de imagens próprio</div></div>
-          <div class="pills">
-            <label><input type="radio" name="imgs" value="sim" onchange="tog('imgsl',true)"> Sim</label>
-            <label><input type="radio" name="imgs" value="nao" checked onchange="tog('imgsl',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="imgsl"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Banco de iconografia própria</div></div>
-          <div class="pills">
-            <label><input type="radio" name="icons" value="sim" onchange="tog('iconsl',true)"> Sim</label>
-            <label><input type="radio" name="icons" value="nao" checked onchange="tog('iconsl',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="iconsl"><div class="field"><input type="url" placeholder="Link do arquivo"></div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>Referências visuais</h3></div>
-      <div class="card-body">
-        <div class="trow">
-          <div class="tinfo"><div class="tlabel">Possui referências</div></div>
-          <div class="pills">
-            <label><input type="radio" name="refs" value="sim" onchange="tog('refsa',true)"> Sim</label>
-            <label><input type="radio" name="refs" value="nao" checked onchange="tog('refsa',false)"> Não</label>
-          </div>
-        </div>
-        <div class="cond" id="refsa">
-          <div class="field"><label>Código, link e tipo de referência</label><textarea placeholder="Ex: MEL059 — https://link.com — referência visual de layout e paleta de cores"></textarea></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h3>Acessibilidade</h3></div>
-      <div class="card-body">
-        <div class="field">
-          <label>Recursos necessários</label>
-          <div class="chips">
-            <label><input type="checkbox"> Libras</label>
-            <label><input type="checkbox"> Ajuste de tamanho de fonte</label>
-            <label><input type="checkbox"> Modo dislexia</label>
-            <label><input type="checkbox"> Modo contraste</label>
+          <div class="field">
+            <label class="field-label">Tom de voz / mood</label>
+            <div class="field-hint">Selecione quantos quiser</div>
+            <div class="chip-group">
+              <div class="chip"><input type="checkbox" id="m0" value="Séria"/><label for="m0">Séria</label></div>
+              <div class="chip"><input type="checkbox" id="m1" value="Extrovertida"/><label for="m1">Extrovertida</label></div>
+              <div class="chip"><input type="checkbox" id="m2" value="Didática"/><label for="m2">Didática</label></div>
+              <div class="chip"><input type="checkbox" id="m3" value="Informal"/><label for="m3">Informal</label></div>
+              <div class="chip"><input type="checkbox" id="m4" value="Corporativa"/><label for="m4">Corporativa</label></div>
+              <div class="chip"><input type="checkbox" id="m5" value="Inspiradora"/><label for="m5">Inspiradora</label></div>
+              <div class="chip"><input type="checkbox" id="m6" value="Técnica"/><label for="m6">Técnica</label></div>
+              <div class="chip"><input type="checkbox" id="m7" value="Storytelling"/><label for="m7">Storytelling</label></div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ═══════════════ SEÇÃO 5: OBSERVAÇÕES ═══════════════ -->
-  <div class="sec" id="s4">
-    <div class="eyebrow">Seção 5 de 5</div>
-    <h2 class="sectitle">Observações finais</h2>
-    <p class="secdesc">Informações complementares, arquivos adicionais e links.</p>
-
-    <div class="card">
-      <div class="card-head"><h3>Informações importantes</h3></div>
-      <div class="card-body">
-        <div class="field">
-          <label>Contexto adicional</label>
-          <p class="hint">Informações relevantes que não foram indicadas nos itens anteriores</p>
-          <textarea id="obs" style="min-height:120px" placeholder="Descreva aqui..."></textarea>
-        </div>
-        <div class="field">
-          <label>Links de arquivos / gravações / reuniões</label>
-          <p class="hint">Briefing, proposta comercial, gravações de alinhamentos</p>
-          <textarea id="linksext" style="min-height:72px" placeholder="https://..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <div class="card endcard" style="border-color:rgba(52,199,89,.3);background:rgba(52,199,89,.04)">
-      <div class="card-body" style="gap:14px">
-        <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:36px;height:36px;border-radius:50%;background:rgba(52,199,89,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-          <div>
-            <div style="font-size:15px;font-weight:500;color:var(--text)">Briefing completo</div>
-            <div style="font-size:12px;color:var(--text2)">Dados salvos automaticamente no navegador</div>
-          </div>
-        </div>
-        <button class="btn btn-dark" style="width:100%;justify-content:center" onclick="exportPDF()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Exportar como PDF
+      <div class="section-footer">
+        <button class="btn btn-ghost" onclick="prev()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Voltar
+        </button>
+        <button class="btn btn-primary" onclick="next()">
+          Formato e estrutura
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
     </div>
-  </div>
 
-  <!-- NAV BUTTONS -->
-  <div class="navact">
-    <button class="btn btn-ghost" id="btnPrev" onclick="changeTab(-1)" style="visibility:hidden">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-      Anterior
-    </button>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button class="iconbtn" onclick="clearConfirm()">Limpar</button>
-      <button class="btn btn-primary" id="btnNext" onclick="changeTab(1)">
-        Próxima seção
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
+    <!-- ══ S3: Formato ══ -->
+    <div class="section" id="sec3">
+      <div class="section-header">
+        <div class="section-eyebrow">03 / 05 · Formato</div>
+        <h1 class="section-title">Formato e estrutura</h1>
+        <p class="section-desc">Produção, navegação, avaliação e gamificação.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--teal-lightest)">🎬</div>
+          <span class="card-head-title">Formato de produção</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)">
+              <label class="field-label">Formato(s) do conteúdo</label>
+              <button class="btn btn-sm btn-outline" onclick="openFormatEditor()">Gerenciar lista</button>
+            </div>
+            <div class="field-hint">Selecione quantos quiser</div>
+            <div class="format-tags" id="fmtTags"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-carga">Carga horária estimada</label>
+            <input class="field-input" id="f-carga" type="text" placeholder="Ex: 2h, 30min, 4 módulos de 45min…" style="max-width:280px"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--info-light)">🧭</div>
+          <span class="card-head-title">Navegação</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label">Travamento de navegação</label>
+            <div class="seg-group">
+              <div class="seg"><input type="radio" name="trav" id="tv0" value="Livre" checked/><label for="tv0">Livre</label></div>
+              <div class="seg"><input type="radio" name="trav" id="tv1" value="Travado por menu"/><label for="tv1">Por menu</label></div>
+              <div class="seg"><input type="radio" name="trav" id="tv2" value="Travado por conteúdo"/><label for="tv2">Por conteúdo</label></div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Menu de ancoragem</label>
+            <div class="seg-group">
+              <div class="seg"><input type="radio" name="ancora" id="anc1" value="Sim"/><label for="anc1">Sim</label></div>
+              <div class="seg"><input type="radio" name="ancora" id="anc0" value="Não" checked/><label for="anc0">Não</label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--success-light)">📊</div>
+          <span class="card-head-title">Avaliação</span>
+        </div>
+        <div class="card-body">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-label">Certificado / Termo de aceite</div>
+              <div class="toggle-desc">Geração de certificado ao concluir</div>
+            </div>
+            <label class="sw"><input type="checkbox" class="sw-input" id="sw-cert"/><span class="sw-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-label">Avaliação final</div>
+              <div class="toggle-desc">Prova ou quiz ao final do curso</div>
+            </div>
+            <label class="sw"><input type="checkbox" class="sw-input" id="sw-aval" onchange="toggleQtd(this)"/><span class="sw-track"></span></label>
+          </div>
+          <div id="qtd-row" style="display:none">
+            <div class="field">
+              <label class="field-label" for="f-qtd">Quantidade de questões</label>
+              <input class="field-input input-sm" type="number" id="f-qtd" value="10" min="1" max="100"/>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-label">Exercício de fixação</div>
+              <div class="toggle-desc">Atividades ao longo do conteúdo</div>
+            </div>
+            <label class="sw"><input type="checkbox" class="sw-input" id="sw-fix"/><span class="sw-track"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:#FFF3E0">🎮</div>
+          <span class="card-head-title">Gamificação</span>
+        </div>
+        <div class="card-body">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-label">Habilitar gamificação</div>
+              <div class="toggle-desc">Adicionar mecânicas de jogo ao curso</div>
+            </div>
+            <label class="sw"><input type="checkbox" class="sw-input" id="sw-game" onchange="toggleGame(this)"/><span class="sw-track"></span></label>
+          </div>
+          <div id="game-opts" style="display:none">
+            <div class="field" style="margin-top:var(--sp-2)">
+              <label class="field-label">Elementos de gamificação</label>
+              <div class="chip-group">
+                <div class="chip"><input type="checkbox" id="g0" value="Placar"/><label for="g0">Placar</label></div>
+                <div class="chip"><input type="checkbox" id="g1" value="Conquistas"/><label for="g1">Conquistas</label></div>
+                <div class="chip"><input type="checkbox" id="g2" value="Badges"/><label for="g2">Badges</label></div>
+                <div class="chip"><input type="checkbox" id="g3" value="Desafios"/><label for="g3">Desafios</label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-footer">
+        <button class="btn btn-ghost" onclick="prev()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Voltar
+        </button>
+        <button class="btn btn-primary" onclick="next()">
+          Identidade e branding
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ S4: Identidade ══ -->
+    <div class="section" id="sec4">
+      <div class="section-header">
+        <div class="section-eyebrow">04 / 05 · Identidade</div>
+        <h1 class="section-title">Identidade e branding</h1>
+        <p class="section-desc">Manuais, assets, referências visuais e acessibilidade.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--brand-lightest)">📚</div>
+          <span class="card-head-title">Manuais e diretrizes</span>
+        </div>
+        <div class="card-body">
+
+          <!-- Id. visual -->
+          <div class="asset-block" id="ab-miv">
+            <div class="asset-toggle-row">
+              <div class="asset-info">
+                <div class="asset-label">Id. visual</div>
+                <div class="asset-desc">Manual de identidade visual do cliente</div>
+              </div>
+              <label class="sw"><input type="checkbox" class="sw-input" id="sw-miv" onchange="toggleAsset('ab-miv',this)"/><span class="sw-track"></span></label>
+            </div>
+            <div class="asset-expand" id="ae-miv">
+              <div class="field">
+                <label class="field-label" for="f-miv-link">Link do arquivo / repositório</label>
+                <input class="field-input" id="f-miv-link" type="url" placeholder="https://drive.google.com/…"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Anexar arquivo</label>
+                <div class="field-hint">PDF, AI, EPS, ZIP — máx. 50 MB</div>
+                <div class="file-zone" onclick="triggerFile('fu-miv')">
+                  <input type="file" id="fu-miv" accept=".pdf,.ai,.eps,.zip,.png,.jpg" multiple onchange="handleFiles('fu-miv','fl-miv')"/>
+                  <div class="file-zone-icon">📎</div>
+                  <div class="file-zone-text">
+                    <div class="file-zone-title">Clique ou arraste o arquivo aqui</div>
+                    <div class="file-zone-hint">PDF, AI, EPS, ZIP, PNG, JPG</div>
+                  </div>
+                </div>
+                <div class="file-list" id="fl-miv"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual de voz -->
+          <div class="asset-block" id="ab-mvl">
+            <div class="asset-toggle-row">
+              <div class="asset-info">
+                <div class="asset-label">Manual de voz e linguagem</div>
+                <div class="asset-desc">Tom, vocabulário e diretrizes de escrita</div>
+              </div>
+              <label class="sw"><input type="checkbox" class="sw-input" id="sw-mvl" onchange="toggleAsset('ab-mvl',this)"/><span class="sw-track"></span></label>
+            </div>
+            <div class="asset-expand" id="ae-mvl">
+              <div class="field">
+                <label class="field-label" for="f-mvl-link">Link do arquivo / repositório</label>
+                <input class="field-input" id="f-mvl-link" type="url" placeholder="https://notion.so/…"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Anexar arquivo</label>
+                <div class="file-zone" onclick="triggerFile('fu-mvl')">
+                  <input type="file" id="fu-mvl" accept=".pdf,.doc,.docx,.zip" multiple onchange="handleFiles('fu-mvl','fl-mvl')"/>
+                  <div class="file-zone-icon">📎</div>
+                  <div class="file-zone-text">
+                    <div class="file-zone-title">Clique ou arraste o arquivo aqui</div>
+                    <div class="file-zone-hint">PDF, DOC, DOCX, ZIP</div>
+                  </div>
+                </div>
+                <div class="file-list" id="fl-mvl"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:#FFF3E0">🖼️</div>
+          <span class="card-head-title">Assets disponíveis</span>
+        </div>
+        <div class="card-body">
+
+          <!-- Tipografia -->
+          <div class="asset-block" id="ab-typo">
+            <div class="asset-toggle-row">
+              <div class="asset-info">
+                <div class="asset-label">Tipografia</div>
+                <div class="asset-desc">Arquivos de fontes do cliente</div>
+              </div>
+              <label class="sw"><input type="checkbox" class="sw-input" id="sw-typo" onchange="toggleAsset('ab-typo',this)"/><span class="sw-track"></span></label>
+            </div>
+            <div class="asset-expand" id="ae-typo">
+              <div class="field">
+                <label class="field-label" for="f-typo-link">Link do arquivo / repositório</label>
+                <input class="field-input" id="f-typo-link" type="url" placeholder="https://fonts.google.com/…"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Anexar arquivos de fonte</label>
+                <div class="file-hint">TTF, OTF, WOFF, WOFF2, ZIP</div>
+                <div class="file-zone" onclick="triggerFile('fu-typo')">
+                  <input type="file" id="fu-typo" accept=".ttf,.otf,.woff,.woff2,.zip" multiple onchange="handleFiles('fu-typo','fl-typo')"/>
+                  <div class="file-zone-icon">🔤</div>
+                  <div class="file-zone-text">
+                    <div class="file-zone-title">Clique ou arraste o arquivo aqui</div>
+                    <div class="file-zone-hint">TTF, OTF, WOFF, WOFF2, ZIP</div>
+                  </div>
+                </div>
+                <div class="file-list" id="fl-typo"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banco de imagens -->
+          <div class="asset-block" id="ab-img">
+            <div class="asset-toggle-row">
+              <div class="asset-info">
+                <div class="asset-label">Banco de imagens</div>
+                <div class="asset-desc">Fotos, ilustrações e elementos visuais</div>
+              </div>
+              <label class="sw"><input type="checkbox" class="sw-input" id="sw-img" onchange="toggleAsset('ab-img',this)"/><span class="sw-track"></span></label>
+            </div>
+            <div class="asset-expand" id="ae-img">
+              <div class="field">
+                <label class="field-label" for="f-img-link">Link do repositório</label>
+                <input class="field-input" id="f-img-link" type="url" placeholder="https://drive.google.com/…"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Anexar amostras</label>
+                <div class="file-zone" onclick="triggerFile('fu-img')">
+                  <input type="file" id="fu-img" accept=".jpg,.jpeg,.png,.gif,.svg,.zip" multiple onchange="handleFiles('fu-img','fl-img')"/>
+                  <div class="file-zone-icon">🖼️</div>
+                  <div class="file-zone-text">
+                    <div class="file-zone-title">Clique ou arraste o arquivo aqui</div>
+                    <div class="file-zone-hint">JPG, PNG, SVG, ZIP</div>
+                  </div>
+                </div>
+                <div class="file-list" id="fl-img"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banco de iconografia -->
+          <div class="asset-block" id="ab-ico">
+            <div class="asset-toggle-row">
+              <div class="asset-info">
+                <div class="asset-label">Banco de iconografia</div>
+                <div class="asset-desc">Ícones, pictogramas e elementos gráficos</div>
+              </div>
+              <label class="sw"><input type="checkbox" class="sw-input" id="sw-ico" onchange="toggleAsset('ab-ico',this)"/><span class="sw-track"></span></label>
+            </div>
+            <div class="asset-expand" id="ae-ico">
+              <div class="field">
+                <label class="field-label" for="f-ico-link">Link do repositório</label>
+                <input class="field-input" id="f-ico-link" type="url" placeholder="https://www.figma.com/…"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Anexar arquivos</label>
+                <div class="file-zone" onclick="triggerFile('fu-ico')">
+                  <input type="file" id="fu-ico" accept=".svg,.ai,.eps,.zip,.png" multiple onchange="handleFiles('fu-ico','fl-ico')"/>
+                  <div class="file-zone-icon">🔷</div>
+                  <div class="file-zone-text">
+                    <div class="file-zone-title">Clique ou arraste o arquivo aqui</div>
+                    <div class="file-zone-hint">SVG, AI, EPS, PNG, ZIP</div>
+                  </div>
+                </div>
+                <div class="file-list" id="fl-ico"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--teal-lightest)">🔗</div>
+          <span class="card-head-title">Referências visuais</span>
+        </div>
+        <div class="card-body">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-label">Possui referências visuais</div>
+            </div>
+            <label class="sw"><input type="checkbox" class="sw-input" id="sw-ref" onchange="toggleRef(this)"/><span class="sw-track"></span></label>
+          </div>
+          <div id="ref-field" style="display:none">
+            <div class="field" style="margin-top:var(--sp-2)">
+              <label class="field-label" for="f-ref">Links e descrição das referências</label>
+              <textarea class="field-input" id="f-ref" placeholder="Cole os links com uma breve descrição de cada…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--info-light)">♿</div>
+          <span class="card-head-title">Acessibilidade</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label">Recursos necessários</label>
+            <div class="chip-group">
+              <div class="chip"><input type="checkbox" id="ac0" value="Libras"/><label for="ac0">Libras</label></div>
+              <div class="chip"><input type="checkbox" id="ac1" value="Ajuste de fonte"/><label for="ac1">Ajuste de fonte</label></div>
+              <div class="chip"><input type="checkbox" id="ac2" value="Modo dislexia"/><label for="ac2">Modo dislexia</label></div>
+              <div class="chip"><input type="checkbox" id="ac3" value="Alto contraste"/><label for="ac3">Alto contraste</label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-footer">
+        <button class="btn btn-ghost" onclick="prev()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Voltar
+        </button>
+        <button class="btn btn-primary" onclick="next()">
+          Observações finais
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ S5: Observações ══ -->
+    <div class="section" id="sec5">
+      <div class="section-header">
+        <div class="section-eyebrow">05 / 05 · Observações</div>
+        <h1 class="section-title">Observações finais</h1>
+        <p class="section-desc">Informações complementares, arquivos e links de referência.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-icon" style="background:var(--n10)">📝</div>
+          <span class="card-head-title">Informações adicionais</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="f-obs">Contexto adicional</label>
+            <div class="field-hint">Informações relevantes não cobertas pelos campos anteriores</div>
+            <textarea class="field-input" id="f-obs" style="min-height:110px" placeholder="Adicione qualquer informação que ajude no entendimento do projeto…"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-links">Links de referência</label>
+            <div class="field-hint">Briefing, proposta, gravações de reuniões, arquivos…</div>
+            <textarea class="field-input" id="f-links" placeholder="https://…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finalizar -->
+      <div class="card" style="border-color:var(--brand-light);background:linear-gradient(135deg,var(--brand-lightest) 0%,var(--n00) 100%)">
+        <div class="card-body" style="align-items:center;padding:var(--sp-8)">
+          <div style="font-size:40px;margin-bottom:var(--sp-3)">🎉</div>
+          <div style="font-size:var(--fs-md);font-weight:800;color:var(--n90);text-align:center;margin-bottom:var(--sp-2)">Briefing completo!</div>
+          <div style="font-size:var(--fs-xxs);color:var(--n50);text-align:center;max-width:320px;margin-bottom:var(--sp-6)">Compartilhe agora com o time via Teams, WhatsApp, Monday, Jira ou qualquer outra plataforma.</div>
+          <button class="btn btn-primary" style="font-size:var(--fs-xs);padding:14px var(--sp-10)" onclick="openExport()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 10v3a1 1 0 001 1h10a1 1 0 001-1v-3M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Exportar briefing
+          </button>
+        </div>
+      </div>
+
+      <div class="section-footer">
+        <button class="btn btn-ghost" onclick="prev()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Voltar
+        </button>
+        <button class="btn btn-outline" onclick="openExport()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 10v3a1 1 0 001 1h10a1 1 0 001-1v-3M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Exportar
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /wrapper -->
+</div><!-- /page -->
+
+<!-- ══ MODAL: Exportar ══ -->
+<div class="overlay" id="modal-export">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-head">
+      <span class="modal-title">Exportar briefing</span>
+      <button class="modal-close" onclick="closeModal('modal-export')">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div style="font-size:var(--fs-xxxs);font-weight:600;color:var(--n50);text-transform:uppercase;letter-spacing:.6px;margin-bottom:var(--sp-2)">Formato de saída</div>
+        <div class="export-tabs">
+          <button class="etab active" onclick="setExportTab('plain',this)">📄 Texto simples</button>
+          <button class="etab" onclick="setExportTab('markdown',this)">✦ Markdown</button>
+          <button class="etab" onclick="setExportTab('slack',this)">💬 Slack / Teams</button>
+          <button class="etab" onclick="setExportTab('jira',this)">🎫 Jira / Linear</button>
+          <button class="etab" onclick="setExportTab('emoji',this)">🌈 WhatsApp</button>
+        </div>
+        <div class="export-preview" id="expPreview"></div>
+        <div class="export-actions">
+          <button class="btn btn-primary btn-sm" onclick="copyExport()">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V4a1 1 0 011-1h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Copiar texto
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="shareNative()" id="shareBtn" style="display:none">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M11 3.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM5 8a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM11 12.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 7L9.5 5M6.5 9L9.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Compartilhar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-export')">Fechar</button>
     </div>
   </div>
-
-</main>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- ══ MODAL: Senha para editar formatos ══ -->
+<div class="overlay" id="modal-senha">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <span class="modal-title">Acesso restrito</span>
+      <button class="modal-close" onclick="closeModal('modal-senha')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label" for="inp-senha">Senha do editor</label>
+        <input class="field-input" id="inp-senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkSenha()"/>
+        <div class="error-msg" id="senha-err" style="display:none">Senha incorreta. Tente novamente.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-senha')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="checkSenha()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Editor de formatos ══ -->
+<div class="overlay" id="modal-formats">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <span class="modal-title">Gerenciar formatos</span>
+      <button class="modal-close" onclick="closeModal('modal-formats')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="feditor-list" id="feditorList"></div>
+      <div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-3)">
+        <input class="field-input" id="inp-newformat" type="text" placeholder="Novo formato…" style="flex:1" onkeydown="if(event.key==='Enter')addFormat()"/>
+        <button class="btn btn-outline btn-sm" onclick="addFormat()">Adicionar</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-formats')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveFormats()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toastMsg"></span>
+</div>
 
 <script>
-// ── Navigation ──
-let cur = 0;
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let cur = 1;
 const TOTAL = 5;
-const nis = document.querySelectorAll('.ni');
-const secs = document.querySelectorAll('.sec');
+let exportTab = 'plain';
 
-function goTo(n) {
-  nis[cur].classList.remove('active');
-  if (cur !== n) nis[cur].classList.add('done');
-  secs[cur].classList.remove('active');
-  cur = n;
-  secs[cur].classList.add('active');
-  nis[cur].classList.add('active');
-  nis[cur].classList.remove('done');
-  updateNav();
-  window.scrollTo({top:0,behavior:'smooth'});
-  save();
-}
-function changeTab(d) {
-  const n = Math.max(0, Math.min(TOTAL-1, cur+d));
-  if (n !== cur) goTo(n);
-}
-function updateNav() {
-  const pct = Math.round(((cur+1)/TOTAL)*100);
-  document.getElementById('progFill').style.width = pct+'%';
-  document.getElementById('progLbl').textContent = 'Seção '+(cur+1)+' de '+TOTAL;
-  document.getElementById('progPct').textContent = pct+'%';
-  document.getElementById('btnPrev').style.visibility = cur===0?'hidden':'visible';
-  const nb = document.getElementById('btnNext');
-  nb.style.display = cur===TOTAL-1?'none':'inline-flex';
-}
+let formats = JSON.parse(localStorage.getItem('kb_formats') || 'null') || [
+  'E-learning HTML5 / SCORM',
+  'Vídeo animado (motion)',
+  'Vídeo com apresentador',
+  'Microlearning',
+  'Infográfico interativo',
+  'Podcast / Áudio',
+  'PDF interativo',
+  'Apresentação (PPT)',
+  'Jogo / Simulação',
+  'Curso live (webinar)',
+];
 
-// ── Conditional fields ──
-function tog(id, show) {
-  const el = document.getElementById(id);
-  if (el) el.classList.toggle('on', show);
-}
-
-// ── Toast ──
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2400);
-}
-
-// ── Save / Load ──
-function save() {
-  const data = {};
-  document.querySelectorAll('input[id],textarea[id]').forEach(el => { data[el.id]=el.value; });
-  localStorage.setItem('bf_data', JSON.stringify(data));
-}
-function load() {
-  const raw = localStorage.getItem('bf_data');
-  if (!raw) return;
-  const data = JSON.parse(raw);
-  Object.entries(data).forEach(([id,v]) => {
-    const el = document.getElementById(id);
-    if (el) el.value = v;
-  });
-}
-document.querySelectorAll('input,textarea').forEach(el => {
-  el.addEventListener('input', save);
-  el.addEventListener('change', save);
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderFormatTags();
+  loadData();
+  setupAutosave();
+  syncSummary();
+  calcProgress();
+  if (navigator.share) document.getElementById('shareBtn').style.display = 'flex';
 });
 
-// ── Clear ──
-function clearConfirm() {
-  if (confirm('Tem certeza que deseja limpar todos os dados? Essa ação não pode ser desfeita.')) {
-    localStorage.removeItem('bf_data');
-    localStorage.removeItem('bf_fmts');
-    localStorage.removeItem('bf_checked');
-    document.querySelectorAll('input[type=text],input[type=date],input[type=url],input[type=number],textarea').forEach(el=>el.value='');
-    renderFormats();
-    toast('Formulário limpo');
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function goTo(n) {
+  document.getElementById(`sec${cur}`).classList.remove('active');
+  document.querySelector(`[data-s="${cur}"]`).classList.remove('active');
+  cur = n;
+  document.getElementById(`sec${cur}`).classList.add('active');
+  document.querySelector(`[data-s="${cur}"]`).classList.add('active');
+  calcProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function next() { if(cur<TOTAL) goTo(cur+1); }
+function prev() { if(cur>1) goTo(cur-1); }
+
+/* ══════════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════════ */
+function calcProgress() {
+  const pct = Math.round((cur/TOTAL)*100);
+  document.getElementById('pctFill').style.width = pct+'%';
+  document.getElementById('pctLabel').textContent = pct+'%';
+  document.querySelectorAll('[data-s]').forEach(btn => {
+    const s = +btn.dataset.s;
+    btn.classList.toggle('completed', s < cur);
+  });
+}
+
+/* ══════════════════════════════════════════
+   SUMMARY SYNC (live preview left panel)
+══════════════════════════════════════════ */
+function syncSummary() {
+  const nome = v('f-nome');
+  document.getElementById('sNome').textContent = nome || '—';
+  document.getElementById('sArea').textContent = v('f-area') || '—';
+  const prazo = v('f-prazo');
+  document.getElementById('sPrazo').textContent = prazo ? new Date(prazo+'T12:00').toLocaleDateString('pt-BR') : '—';
+  document.getElementById('sPlat').textContent = v('f-plat') || '—';
+}
+
+/* ══════════════════════════════════════════
+   FORMAT TAGS
+══════════════════════════════════════════ */
+function renderFormatTags() {
+  const container = document.getElementById('fmtTags');
+  const saved = JSON.parse(localStorage.getItem('kb_sel_formats') || '[]');
+  container.innerHTML = '';
+  formats.forEach(f => {
+    const tag = document.createElement('span');
+    tag.className = 'ftag' + (saved.includes(f) ? ' selected' : '');
+    tag.textContent = f;
+    tag.onclick = () => { tag.classList.toggle('selected'); saveData(); };
+    container.appendChild(tag);
+  });
+}
+
+function getSelectedFormats() {
+  return [...document.querySelectorAll('.ftag.selected')].map(t => t.textContent.replace(/^✓ /,''));
+}
+
+/* ══════════════════════════════════════════
+   TOGGLE HELPERS
+══════════════════════════════════════════ */
+function toggleQtd(el) { document.getElementById('qtd-row').style.display = el.checked ? 'block' : 'none'; }
+function toggleGame(el) { document.getElementById('game-opts').style.display = el.checked ? 'block' : 'none'; }
+function toggleRef(el) { document.getElementById('ref-field').style.display = el.checked ? 'block' : 'none'; }
+
+/* ── Asset blocks (expand on toggle) ── */
+function toggleAsset(blockId, el) {
+  document.getElementById(blockId).classList.toggle('open', el.checked);
+}
+
+function triggerFile(inputId) {
+  // click is on the zone div, but input is inside it — already propagates via onclick on zone
+  // This is a fallback for programmatic trigger
+  document.getElementById(inputId).click();
+}
+
+// Store file names per group (files can't persist to localStorage, only names)
+const fileStore = {};
+
+function handleFiles(inputId, listId) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  if (!input || !list) return;
+
+  const key = inputId;
+  if (!fileStore[key]) fileStore[key] = [];
+
+  Array.from(input.files).forEach(f => {
+    if (!fileStore[key].find(x => x === f.name)) fileStore[key].push(f.name);
+  });
+  renderFileList(listId, key);
+  input.value = ''; // reset so same file can be re-added if removed
+}
+
+function renderFileList(listId, key) {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  (fileStore[key] || []).forEach((name, i) => {
+    const pill = document.createElement('div');
+    pill.className = 'file-pill';
+    pill.innerHTML = `<span>📄 ${name}</span><button class="file-rm" onclick="removeFile('${key}',${i},'${listId}')" title="Remover">×</button>`;
+    list.appendChild(pill);
+  });
+}
+
+function removeFile(key, i, listId) {
+  fileStore[key].splice(i, 1);
+  renderFileList(listId, key);
+}
+
+/* ══════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) closeModal(o.id); });
+});
+
+/* ── Format editor ── */
+function openFormatEditor() {
+  document.getElementById('inp-senha').value = '';
+  document.getElementById('senha-err').style.display = 'none';
+  openModal('modal-senha');
+  setTimeout(() => document.getElementById('inp-senha').focus(), 150);
+}
+
+function checkSenha() {
+  if(document.getElementById('inp-senha').value === '@Uol@123*') {
+    document.getElementById('senha-err').style.display = 'none';
+    closeModal('modal-senha');
+    renderFeditor();
+    openModal('modal-formats');
+  } else {
+    document.getElementById('senha-err').style.display = 'block';
+    document.getElementById('inp-senha').select();
   }
 }
 
-// ── Export PDF (jsPDF) ──
-
-// Helpers - read DOM at call time
-function gv(id) {
-  const el = document.getElementById(id);
-  const v = el ? el.value.trim() : '';
-  return v || '';
-}
-function gr(name) {
-  const el = document.querySelector('input[name="'+name+'"]:checked');
-  return el ? el.value : '';
-}
-function gc(selector) {
-  return Array.from(document.querySelectorAll(selector))
-    .filter(i => i.checked)
-    .map(i => {
-      if(i.value) return i.value;
-      const lbl = i.closest('label');
-      return lbl ? lbl.textContent.trim() : '';
-    }).filter(Boolean);
+function renderFeditor() {
+  const list = document.getElementById('feditorList');
+  list.innerHTML = '';
+  formats.forEach((f, i) => {
+    const li = document.createElement('div');
+    li.className = 'feditor-item';
+    li.innerHTML = `<span class="feditor-name">${f}</span><button class="feditor-rm" onclick="removeFormat(${i})" title="Remover">×</button>`;
+    list.appendChild(li);
+  });
 }
 
-function exportPDF() {
-  toast('Gerando PDF...');
-  // Collect ALL data NOW, before any async
-  const DATA = {
-    nome:         gv('nome'),
-    area:         gv('area'),
-    responsavel:  gv('responsavel'),
-    prazo:        gv('prazo'),
-    plataforma:   gv('plataforma'),
-    objetivo:     gv('objetivo'),
-    topicos:      gv('topicos'),
-    regulatoria:  gr('regulatoria'),
-    conteudo_link:gv('conteudo_link'),
-    publico:      gv('publico'),
-    faixa:        gv('faixa'),
-    formacao:     gv('formacao'),
-    conhecimento: gr('conhecimento'),
-    modalidade:   gr('modalidade'),
-    obj_treino:   gv('obj_treino'),
-    mood:         gc('#s1 .checks input[type=checkbox]'),
-    formatos:     gc('#formatsList input[type=checkbox]'),
-    allFmts:      getFmts(),
-    carga:        gv('carga'),
-    trav:         gr('trav'),
-    ancora:       gr('ancora'),
-    cert:         gr('cert'),
-    aval:         gr('aval'),
-    fixacao:      gr('fixacao'),
-    game:         gr('game'),
-    gameEls:      gc('#gameTypes .checks input[type=checkbox]'),
-    miv:          gr('miv'),
-    mvoz:         gr('mvoz'),
-    tipo:         gr('tipo'),
-    imgs:         gr('imgs'),
-    icons:        gr('icons'),
-    refs:         gr('refs'),
-    acc:          gc('#s3 .checks input[type=checkbox]'),
-    obs:          gv('obs'),
-    links_extras: gv('links_extras'),
+function removeFormat(i) { formats.splice(i, 1); renderFeditor(); }
+function addFormat() {
+  const inp = document.getElementById('inp-newformat');
+  if(inp.value.trim()) { formats.push(inp.value.trim()); inp.value = ''; renderFeditor(); }
+}
+function saveFormats() {
+  localStorage.setItem('kb_formats', JSON.stringify(formats));
+  renderFormatTags();
+  closeModal('modal-formats');
+  showToast('✓ Lista de formatos atualizada');
+}
+
+/* ── Export ── */
+function openExport() {
+  saveData();
+  buildExport();
+  openModal('modal-export');
+}
+
+function setExportTab(tab, btn) {
+  exportTab = tab;
+  document.querySelectorAll('.etab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildExport();
+}
+
+function buildExport() {
+  const d = gatherData();
+  let text = '';
+  switch(exportTab) {
+    case 'plain':   text = fmtPlain(d);    break;
+    case 'markdown':text = fmtMarkdown(d); break;
+    case 'slack':   text = fmtSlack(d);    break;
+    case 'jira':    text = fmtJira(d);     break;
+    case 'emoji':   text = fmtEmoji(d);    break;
+  }
+  document.getElementById('expPreview').textContent = text;
+}
+
+function copyExport() {
+  const text = document.getElementById('expPreview').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Copiado para a área de transferência'));
+}
+
+function shareNative() {
+  const text = document.getElementById('expPreview').textContent;
+  navigator.share({ title: 'Briefing de Design Educacional', text }).catch(()=>{});
+}
+
+/* ══════════════════════════════════════════
+   DATA GATHER
+══════════════════════════════════════════ */
+function v(id) { const el=document.getElementById(id); return el ? el.value.trim() : ''; }
+function radio(name) { const el=document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : '—'; }
+function checkGroup(prefix, count) {
+  const r=[];
+  for(let i=0;i<count;i++){const el=document.getElementById(prefix+i);if(el&&el.checked)r.push(el.value);}
+  return r;
+}
+function sw(id) { const el=document.getElementById(id); return el&&el.checked ? 'Sim' : 'Não'; }
+
+function gatherData() {
+  return {
+    // S1
+    nome:      v('f-nome')    || '—',
+    area:      v('f-area')    || '—',
+    resp:      v('f-resp')    || '—',
+    prazo:     v('f-prazo')   ? new Date(v('f-prazo')+'T12:00').toLocaleDateString('pt-BR') : '—',
+    plat:      v('f-plat')    || '—',
+    objest:    v('f-objest')  || '—',
+    topicos:   v('f-topicos') || '—',
+    reg:       radio('reg'),
+    link:      v('f-link')    || '—',
+    // S2
+    persona:   v('f-persona')  || '—',
+    faixa:     v('f-faixa')    || '—',
+    form:      v('f-form')     || '—',
+    conh:      radio('conh'),
+    modal:     radio('modal'),
+    objapren:  v('f-objapren') || '—',
+    mood:      checkGroup('m', 8).join(', ') || '—',
+    // S3
+    formatos:  getSelectedFormats().join(', ') || '—',
+    carga:     v('f-carga')  || '—',
+    trav:      radio('trav'),
+    ancora:    radio('ancora'),
+    cert:      sw('sw-cert'),
+    aval:      sw('sw-aval'),
+    qtd:       sw('sw-aval')==='Sim' ? (v('f-qtd')||'10')+' questões' : '—',
+    fix:       sw('sw-fix'),
+    game:      sw('sw-game'),
+    gameOpts:  sw('sw-game')==='Sim' ? checkGroup('g', 4).join(', ') || '—' : '—',
+    // S4
+    miv:       sw('sw-miv'),
+    mivLink:   sw('sw-miv')==='Sim' ? (v('f-miv-link')||'—') : '—',
+    mvl:       sw('sw-mvl'),
+    mvlLink:   sw('sw-mvl')==='Sim' ? (v('f-mvl-link')||'—') : '—',
+    typo:      sw('sw-typo'),
+    typoLink:  sw('sw-typo')==='Sim' ? (v('f-typo-link')||'—') : '—',
+    img:       sw('sw-img'),
+    imgLink:   sw('sw-img')==='Sim' ? (v('f-img-link')||'—') : '—',
+    ico:       sw('sw-ico'),
+    icoLink:   sw('sw-ico')==='Sim' ? (v('f-ico-link')||'—') : '—',
+    ref:       sw('sw-ref'),
+    refLinks:  sw('sw-ref')==='Sim' ? (v('f-ref')||'—') : '—',
+    access:    checkGroup('ac', 4).join(', ') || '—',
+    // S5
+    obs:       v('f-obs')   || '—',
+    links:     v('f-links') || '—',
   };
-
-  if (typeof window.jspdf !== 'undefined') {
-    buildPDF(DATA);
-  } else {
-    const sc = document.createElement('script');
-    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-    sc.onload = () => buildPDF(DATA);
-    sc.onerror = () => toast('Erro ao carregar biblioteca PDF');
-    document.head.appendChild(sc);
-  }
 }
 
-function buildPDF(D) {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+/* ══════════════════════════════════════════
+   EXPORT FORMATTERS
+══════════════════════════════════════════ */
+function fmtPlain(d) {
+return `BRIEFING DE DESIGN EDUCACIONAL
+${'─'.repeat(44)}
 
-  const PW=210, PH=297, ML=18, MR=18, MT=20;
-  const CW = PW - ML - MR;
-  let y = MT;
-  let pageNum = 1;
+PROJETO
+Nome: ${d.nome}
+Área demandante: ${d.area}
+Responsável pelo conteúdo: ${d.resp}
+Prazo (go live): ${d.prazo}
+Plataforma: ${d.plat}
+Regulatório: ${d.reg}
+Objetivo estratégico: ${d.objest}
+Tópicos: ${d.topicos}
+Arquivo/Link: ${d.link}
 
-  // ── helpers ──
-  function newPage() {
-    doc.addPage(); pageNum++; y = MT + 8;
-    doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
-    doc.line(ML, 12, PW-MR, 12);
-    doc.setFontSize(7.5); doc.setTextColor(174,174,178);
-    doc.setFont('helvetica','normal');
-    doc.text('Briefing de Design Educacional', ML, 9);
-    doc.text('Página '+pageNum, PW-MR, 9, {align:'right'});
-  }
-  function ck(n) { if (y + n > PH - 16) newPage(); }
+PÚBLICO E APRENDIZAGEM
+Público-alvo: ${d.persona}
+Faixa etária: ${d.faixa}
+Formação: ${d.form}
+Conhecimento prévio: ${d.conh}
+Modalidade: ${d.modal}
+Objetivo de aprendizagem: ${d.objapren}
+Tom de voz: ${d.mood}
 
-  function show(v) { return (v && v !== '—') ? v : ''; }
-  function dash(v) { return (v && v !== '—') ? v : '—'; }
+FORMATO E ESTRUTURA
+Formato(s): ${d.formatos}
+Carga horária: ${d.carga}
+Travamento: ${d.trav}
+Menu de ancoragem: ${d.ancora}
+Certificado: ${d.cert}
+Avaliação final: ${d.aval} ${d.aval==='Sim'?'('+d.qtd+')':''}
+Exercício de fixação: ${d.fix}
+Gamificação: ${d.game} ${d.game==='Sim'?'('+d.gameOpts+')':''}
 
-  // ── Section header ──
-  function secHead(title, desc) {
-    ck(20);
-    doc.setFillColor(0,122,255); doc.rect(ML, y, 3, 11, 'F');
-    doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
-    doc.text(title, ML+6, y+8); y += 14;
-    if (desc) {
-      doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(110,110,115);
-      doc.text(desc, ML, y); y += 7;
-    }
-    y += 1;
-  }
+IDENTIDADE E BRANDING
+Id. visual (MIV): ${d.miv}${d.miv==='Sim'?'\n  Link: '+d.mivLink:''}
+Manual de voz e linguagem: ${d.mvl}${d.mvl==='Sim'?'\n  Link: '+d.mvlLink:''}
+Tipografia: ${d.typo}${d.typo==='Sim'?'\n  Link: '+d.typoLink:''}
+Banco de imagens: ${d.img}${d.img==='Sim'?'\n  Link: '+d.imgLink:''}
+Banco de iconografia: ${d.ico}${d.ico==='Sim'?'\n  Link: '+d.icoLink:''}
+Referências visuais: ${d.ref}
+${d.ref==='Sim'?'Links: '+d.refLinks:''}
+Acessibilidade: ${d.access}
 
-  // ── Card header ──
-  function cardHead(lbl) {
-    ck(10);
-    doc.setFillColor(245,245,247);
-    doc.roundedRect(ML, y, CW, 8, 1.5, 1.5, 'F');
-    doc.setDrawColor(220,220,224); doc.setLineWidth(0.25);
-    doc.roundedRect(ML, y, CW, 8, 1.5, 1.5, 'S');
-    doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(110,110,115);
-    doc.text(lbl.toUpperCase(), ML+5, y+5.3); y += 11;
-  }
+OBSERVAÇÕES FINAIS
+${d.obs}
 
-  // ── Single text field ──
-  function fld(label, value) {
-    const v = show(value);
-    const lines = v ? doc.splitTextToSize(v, CW - 6) : [];
-    const boxH = Math.max(9, lines.length * 5 + 5);
-    ck(14 + boxH);
-    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
-    doc.text(label, ML, y+4); y += 7;
-    doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
-    doc.roundedRect(ML, y, CW, boxH, 1.5, 1.5, 'FD');
-    if (v) {
-      doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31);
-      doc.text(lines, ML+3, y+5.5);
-    }
-    y += boxH + 5;
-  }
-
-  // ── Two fields side by side ──
-  function two(l1, v1, l2, v2) {
-    const hw = CW/2 - 3;
-    ck(20);
-    const sy = y;
-    // left
-    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
-    doc.text(l1, ML, y+4); y += 7;
-    doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
-    doc.roundedRect(ML, y, hw, 9, 1.5, 1.5, 'FD');
-    const sv1 = show(v1);
-    if (sv1) { doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31); doc.text(sv1, ML+3, y+6); }
-    const y1 = y + 14;
-    // right
-    const x2 = ML + hw + 6;
-    y = sy;
-    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
-    doc.text(l2, x2, y+4); y += 7;
-    doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
-    doc.roundedRect(x2, y, hw, 9, 1.5, 1.5, 'FD');
-    const sv2 = show(v2);
-    if (sv2) { doc.setFontSize(9.5); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31); doc.text(sv2, x2+3, y+6); }
-    y = Math.max(y1, y + 14);
-  }
-
-  // ── Pills row ──
-  function pills(label, allItems, selectedItems) {
-    if (!allItems || allItems.length === 0) return;
-    ck(16);
-    doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(29,29,31);
-    doc.text(label, ML, y+4); y += 8;
-    let x = ML;
-    const pH = 7, pad = 4, gap = 3, rowGap = 4;
-    doc.setFontSize(8);
-    allItems.forEach(item => {
-      const tw = doc.getTextWidth(item);
-      const pw = tw + pad*2;
-      if (x + pw > PW - MR) { x = ML; y += pH + rowGap; ck(pH+4); }
-      const active = selectedItems.includes(item);
-      if (active) {
-        doc.setFillColor(232,240,254); doc.setDrawColor(0,81,195); doc.setLineWidth(0.6);
-      } else {
-        doc.setFillColor(255,255,255); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
-      }
-      doc.roundedRect(x, y, pw, pH, 3, 3, 'FD');
-      if (active) { doc.setTextColor(0,81,195); doc.setFont('helvetica','bold'); }
-      else { doc.setTextColor(110,110,115); doc.setFont('helvetica','normal'); }
-      doc.text(item, x+pad, y+5.2);
-      x += pw + gap;
-    });
-    y += pH + 6;
-  }
-
-  // ── Toggle row ──
-  function trow(label, value) {
-    ck(10);
-    doc.setDrawColor(235,235,237); doc.setLineWidth(0.2);
-    doc.line(ML, y, PW-MR, y); y += 1;
-    doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(29,29,31);
-    doc.text(label, ML, y+5.5);
-    const disp = dash(value);
-    const vw = doc.getTextWidth(disp) + 10;
-    const active = (disp === 'sim');
-    if (active) { doc.setFillColor(232,240,254); doc.setDrawColor(0,81,195); doc.setLineWidth(0.5); }
-    else { doc.setFillColor(245,245,247); doc.setDrawColor(220,220,224); doc.setLineWidth(0.3); }
-    doc.roundedRect(PW-MR-vw, y+0.5, vw, 7, 3, 3, 'FD');
-    if (active) { doc.setTextColor(0,81,195); doc.setFont('helvetica','bold'); }
-    else { doc.setTextColor(110,110,115); doc.setFont('helvetica','normal'); }
-    doc.setFontSize(8.5);
-    doc.text(disp, PW-MR-vw/2, y+5.5, {align:'center'});
-    y += 11;
-  }
-
-  function sp(n) { y += n||4; }
-
-  // ══ COVER ══
-  doc.setFillColor(29,29,31); doc.rect(0,0,PW,44,'F');
-  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(100,100,105);
-  doc.text('FORMULÁRIO DE BRIEFING', ML, 14);
-  doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
-  doc.text(D.nome || 'Novo Projeto', ML, 29);
-  doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(150,150,155);
-  doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}), ML, 37);
-  // footer pg1
-  doc.setDrawColor(220,220,224); doc.setLineWidth(0.3);
-  doc.line(ML, PH-12, PW-MR, PH-12);
-  doc.setFontSize(7.5); doc.setTextColor(174,174,178); doc.setFont('helvetica','normal');
-  doc.text('Briefing de Design Educacional', ML, PH-7);
-  doc.text('Página 1', PW-MR, PH-7, {align:'right'});
-  y = 54;
-
-  // ══ S1: PROJETO ══
-  secHead('Informações do projeto','Contexto geral, objetivo estratégico e prazo.');
-  cardHead('Identificação'); sp(2);
-  two('Nome do projeto', D.nome, 'Área demandante', D.area);
-  two('Responsável pelo conteúdo', D.responsavel, 'Prazo (go live)', D.prazo);
-  fld('Plataforma de publicação', D.plataforma);
-  sp(2); cardHead('Objetivo e escopo'); sp(2);
-  fld('Objetivo estratégico', D.objetivo);
-  fld('Assunto / tópicos', D.topicos);
-  two('Obrigatoriedade regulatória', D.regulatoria, 'Link de conteúdo', D.conteudo_link);
-  sp(6);
-
-  // ══ S2: PÚBLICO ══
-  secHead('Público e aprendizagem','Perfil do aluno, objetivos de aprendizagem e tom de voz.');
-  cardHead('Perfil do aluno'); sp(2);
-  fld('Público-alvo / persona', D.publico);
-  two('Faixa etária', D.faixa, 'Formação predominante', D.formacao);
-  const conhecLabels = {nenhum:'Nenhum',basico:'Básico',intermediario:'Intermediário',avancado:'Avançado'};
-  pills('Conhecimento anterior', Object.values(conhecLabels), D.conhecimento ? [conhecLabels[D.conhecimento]] : []);
-  const modLabels = {auto:'Autoinstrucional',sincrono:'Síncrono (ao vivo)',hibrido:'Híbrido'};
-  pills('Modalidade', Object.values(modLabels), D.modalidade ? [modLabels[D.modalidade]] : []);
-  sp(2); cardHead('Objetivos e abordagem'); sp(2);
-  fld('Objetivo do treinamento', D.obj_treino);
-  const moodAll = ['Séria','Extrovertida','Didática','Informal','Corporativa','Inspiradora','Técnica','Storytelling'];
-  pills('Tipo de abordagem / mood', moodAll, D.mood);
-  sp(6);
-
-  // ══ S3: FORMATO ══
-  secHead('Formato e estrutura','Produção, navegação, avaliação e gamificação.');
-  cardHead('Formato de produção'); sp(2);
-  pills('Formato(s) do conteúdo', D.allFmts, D.formatos);
-  fld('Carga horária estimada', D.carga);
-  sp(2); cardHead('Navegação'); sp(2);
-  trow('Travamento', D.trav);
-  trow('Menu de ancoragem', D.ancora);
-  sp(2); cardHead('Avaliação'); sp(2);
-  trow('Certificado / Termo de aceite', D.cert);
-  trow('Avaliação final', D.aval);
-  trow('Exercício de fixação', D.fixacao);
-  sp(2); cardHead('Gamificação'); sp(2);
-  trow('Gamificação ativa', D.game);
-  if (D.game === 'sim') {
-    const gameAll = ['Placar','Conquistas','Badges','Desafios'];
-    pills('Elementos', gameAll, D.gameEls);
-  }
-  sp(6);
-
-  // ══ S4: IDENTIDADE ══
-  secHead('Identidade e branding','Manuais, assets, referências e acessibilidade.');
-  cardHead('Manuais e diretrizes'); sp(2);
-  trow('Manual de identidade visual', D.miv);
-  trow('Manual de voz e linguagem', D.mvoz);
-  sp(2); cardHead('Assets'); sp(2);
-  trow('Tipografia', D.tipo);
-  trow('Banco de imagens', D.imgs);
-  trow('Banco de iconografia', D.icons);
-  sp(2); cardHead('Referências e acessibilidade'); sp(2);
-  trow('Referências visuais', D.refs);
-  const accAll = ['Libras','Ajuste de tamanho de fonte','Modo dislexia','Modo contraste'];
-  pills('Acessibilidade', accAll, D.acc);
-  sp(6);
-
-  // ══ S5: OBSERVAÇÕES ══
-  secHead('Observações finais','Informações complementares e links.');
-  cardHead('Informações importantes'); sp(2);
-  fld('Contexto adicional', D.obs);
-  fld('Links adicionais / gravações', D.links_extras);
-
-  // ── Save ──
-  const fname = (D.nome ? D.nome.replace(/[^a-z0-9àáâãéêíóôõúç ]/gi,'').trim().replace(/ +/g,'_') : 'Briefing')
-    + '_' + new Date().toISOString().slice(0,10) + '.pdf';
-  doc.save(fname);
-  toast('PDF salvo: '+fname);
+Links adicionais:
+${d.links}`;
 }
-// ── Formats ──
-const DEFAULT_FMTS = [
-  'Onepage','Vídeo — foto composição','Vídeo — screencast','Vídeo — colagem',
-  'Vídeo — especialista','Vídeo — ator','Vídeo — animação','Vídeo — whiteboard',
-  'Vídeo — interativo','Podcast','PDF / ebook','Infográfico','Quiz'
-];
-function getFmts() {
-  const r = localStorage.getItem('bf_fmts');
-  return r ? JSON.parse(r) : [...DEFAULT_FMTS];
+
+function fmtMarkdown(d) {
+return `# 📋 Briefing de Design Educacional
+**Projeto:** ${d.nome}
+
+---
+
+## 🗂 Projeto
+| Campo | Valor |
+|---|---|
+| Área demandante | ${d.area} |
+| Responsável | ${d.resp} |
+| Prazo go live | ${d.prazo} |
+| Plataforma | ${d.plat} |
+| Regulatório | ${d.reg} |
+
+**Objetivo estratégico**
+${d.objest}
+
+**Tópicos:** ${d.topicos}
+
+---
+
+## 👥 Público e Aprendizagem
+| Campo | Valor |
+|---|---|
+| Público-alvo | ${d.persona} |
+| Faixa etária | ${d.faixa} |
+| Formação | ${d.form} |
+| Conhecimento prévio | ${d.conh} |
+| Modalidade | ${d.modal} |
+
+**Objetivo de aprendizagem**
+${d.objapren}
+
+**Tom de voz:** ${d.mood}
+
+---
+
+## 🎬 Formato e Estrutura
+- **Formatos:** ${d.formatos}
+- **Carga horária:** ${d.carga}
+- **Travamento:** ${d.trav}
+- **Menu de ancoragem:** ${d.ancora}
+- **Certificado:** ${d.cert}
+- **Avaliação final:** ${d.aval}${d.aval==='Sim'?' ('+d.qtd+')':''}
+- **Exercício de fixação:** ${d.fix}
+- **Gamificação:** ${d.game}${d.game==='Sim'?' — '+d.gameOpts:''}
+
+---
+
+## 🎨 Identidade e Branding
+- **Id. visual (MIV):** ${d.miv}${d.miv==='Sim'?' — '+d.mivLink:''}
+- **Manual de voz:** ${d.mvl}${d.mvl==='Sim'?' — '+d.mvlLink:''}
+- **Tipografia:** ${d.typo}${d.typo==='Sim'?' — '+d.typoLink:''}
+- **Banco de imagens:** ${d.img}${d.img==='Sim'?' — '+d.imgLink:''}
+- **Banco de iconografia:** ${d.ico}${d.ico==='Sim'?' — '+d.icoLink:''}
+- **Referências visuais:** ${d.ref}${d.ref==='Sim'?' — '+d.refLinks:''}
+- **Acessibilidade:** ${d.access}
+
+---
+
+## 📝 Observações
+${d.obs}
+
+**Links:** ${d.links}`;
 }
-function renderFormats() {
-  const fmts = getFmts();
-  const checked = JSON.parse(localStorage.getItem('bf_checked')||'[]');
-  const c = document.getElementById('formatsList');
-  c.innerHTML = '';
-  fmts.forEach(f => {
-    const lbl = document.createElement('label');
-    const inp = document.createElement('input');
-    inp.type='checkbox'; inp.value=f;
-    if (checked.includes(f)) inp.checked=true;
-    inp.addEventListener('change', saveChecked);
-    lbl.appendChild(inp);
-    lbl.appendChild(document.createTextNode(' '+f));
-    c.appendChild(lbl);
+
+function fmtSlack(d) {
+return `*📋 Briefing de Design Educacional*
+*${d.nome}*
+
+*🗂 Projeto*
+• Área: ${d.area}
+• Responsável: ${d.resp}
+• Prazo: ${d.prazo}
+• Plataforma: ${d.plat}
+• Regulatório: ${d.reg}
+_Objetivo: ${d.objest}_
+
+*👥 Público*
+• Público-alvo: ${d.persona}
+• Conhecimento prévio: ${d.conh} | Modalidade: ${d.modal}
+• Tom de voz: ${d.mood}
+_Objetivo de aprendizagem: ${d.objapren}_
+
+*🎬 Formato*
+• Formato(s): ${d.formatos}
+• Carga: ${d.carga} | Travamento: ${d.trav}
+• Certificado: ${d.cert} | Avaliação: ${d.aval}${d.aval==='Sim'?' ('+d.qtd+')':''} | Fixação: ${d.fix}
+• Gamificação: ${d.game}${d.game==='Sim'?' — '+d.gameOpts:''}
+
+*🎨 Identidade*
+• Id. visual: ${d.miv}${d.miv==='Sim'?' → '+d.mivLink:''}
+• Manual de voz: ${d.mvl}${d.mvl==='Sim'?' → '+d.mvlLink:''}
+• Tipografia: ${d.typo}${d.typo==='Sim'?' → '+d.typoLink:''}
+• Imagens: ${d.img}${d.img==='Sim'?' → '+d.imgLink:''} | Iconografia: ${d.ico}${d.ico==='Sim'?' → '+d.icoLink:''}
+• Refs visuais: ${d.ref} | Acessibilidade: ${d.access}
+
+*📝 Observações*
+${d.obs}
+Links: ${d.links}`;
+}
+
+function fmtJira(d) {
+return `h1. Briefing de Design Educacional: ${d.nome}
+
+h2. Projeto
+||Campo||Valor||
+|Área demandante|${d.area}|
+|Responsável|${d.resp}|
+|Prazo go live|${d.prazo}|
+|Plataforma|${d.plat}|
+|Regulatório|${d.reg}|
+
+*Objetivo estratégico:*
+${d.objest}
+
+*Tópicos:* ${d.topicos}
+
+h2. Público e Aprendizagem
+||Campo||Valor||
+|Público-alvo|${d.persona}|
+|Faixa etária|${d.faixa}|
+|Formação|${d.form}|
+|Conhecimento prévio|${d.conh}|
+|Modalidade|${d.modal}|
+
+*Objetivo de aprendizagem:*
+${d.objapren}
+
+*Tom de voz:* ${d.mood}
+
+h2. Formato e Estrutura
+* Formatos: ${d.formatos}
+* Carga horária: ${d.carga}
+* Travamento: ${d.trav}
+* Menu de ancoragem: ${d.ancora}
+* Certificado: ${d.cert}
+* Avaliação: ${d.aval}${d.aval==='Sim'?' ('+d.qtd+')':''}
+* Fixação: ${d.fix}
+* Gamificação: ${d.game}${d.game==='Sim'?' — '+d.gameOpts:''}
+
+h2. Identidade e Branding
+* Id. visual: ${d.miv}${d.miv==='Sim'?' — '+d.mivLink:''}
+* Manual de voz: ${d.mvl}${d.mvl==='Sim'?' — '+d.mvlLink:''}
+* Tipografia: ${d.typo}${d.typo==='Sim'?' — '+d.typoLink:''}
+* Banco de imagens: ${d.img}${d.img==='Sim'?' — '+d.imgLink:''}
+* Banco de iconografia: ${d.ico}${d.ico==='Sim'?' — '+d.icoLink:''}
+* Referências visuais: ${d.ref}${d.ref==='Sim'?'\n* Links refs: '+d.refLinks:''}
+* Acessibilidade: ${d.access}
+
+h2. Observações
+${d.obs}
+
+*Links:* ${d.links}`;
+}
+
+function fmtEmoji(d) {
+return `📋 *BRIEFING DE DESIGN EDUCACIONAL*
+━━━━━━━━━━━━━━━━━━━━━━
+
+📌 *${d.nome}*
+
+📁 *PROJETO*
+🏢 Área: ${d.area}
+👤 Responsável: ${d.resp}
+📅 Prazo: ${d.prazo}
+🖥️ Plataforma: ${d.plat}
+⚖️ Regulatório: ${d.reg}
+
+🎯 Objetivo:
+${d.objest}
+
+📌 Tópicos: ${d.topicos}
+
+━━━━━━━━━━━━━━━━━━━━━━
+👥 *PÚBLICO*
+🧑 Público: ${d.persona}
+🎓 Formação: ${d.form} | Nível: ${d.conh}
+📱 Modalidade: ${d.modal}
+🗣️ Tom de voz: ${d.mood}
+
+💡 Objetivo de aprendizagem:
+${d.objapren}
+
+━━━━━━━━━━━━━━━━━━━━━━
+🎬 *FORMATO*
+📦 Formatos: ${d.formatos}
+⏱️ Carga: ${d.carga}
+🧭 Travamento: ${d.trav}
+📜 Certificado: ${d.cert}
+📊 Avaliação: ${d.aval}${d.aval==='Sim'?' ('+d.qtd+')':''}
+🎮 Gamificação: ${d.game}${d.game==='Sim'?' — '+d.gameOpts:''}
+
+━━━━━━━━━━━━━━━━━━━━━━
+🎨 *IDENTIDADE*
+📖 Id. visual: ${d.miv}${d.miv==='Sim'?' → '+d.mivLink:''}
+🗣️ Manual de voz: ${d.mvl}${d.mvl==='Sim'?' → '+d.mvlLink:''}
+🔤 Tipografia: ${d.typo}${d.typo==='Sim'?' → '+d.typoLink:''}
+🖼️ Imagens: ${d.img}${d.img==='Sim'?' → '+d.imgLink:''} | Ícones: ${d.ico}${d.ico==='Sim'?' → '+d.icoLink:''}
+♿ Acessibilidade: ${d.access}
+
+━━━━━━━━━━━━━━━━━━━━━━
+📝 *OBSERVAÇÕES*
+${d.obs}
+
+🔗 Links: ${d.links}`;
+}
+
+/* ══════════════════════════════════════════
+   AUTOSAVE / LOCALSTORAGE
+══════════════════════════════════════════ */
+function setupAutosave() {
+  document.querySelectorAll('input,textarea,select').forEach(el => {
+    const evt = (el.type==='radio'||el.type==='checkbox') ? 'change' : 'input';
+    el.addEventListener(evt, debounce(saveData, 600));
   });
 }
-function saveChecked() {
-  const ch = Array.from(document.querySelectorAll('#formatsList input:checked')).map(i=>i.value);
-  localStorage.setItem('bf_checked', JSON.stringify(ch));
+
+function saveData() {
+  const data = {};
+  document.querySelectorAll('[id]').forEach(el => {
+    if(el.type==='radio'){if(el.checked)data[el.name]=el.value;}
+    else if(el.type==='checkbox'){data[el.id]=el.checked;}
+    else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'){data[el.id]=el.value;}
+  });
+  data['_selformats'] = getSelectedFormats();
+  localStorage.setItem('kb_briefing', JSON.stringify(data));
+  flashSave();
+  syncSummary();
 }
 
-// ── Password modal ──
-function openPwdModal() {
-  document.getElementById('pwdInput').value='';
-  document.getElementById('pwdErr').classList.remove('show');
-  document.getElementById('pwdOverlay').classList.add('open');
-  setTimeout(()=>document.getElementById('pwdInput').focus(),120);
-}
-function checkPwd() {
-  const v = document.getElementById('pwdInput').value;
-  if (v === '@Uol@123*') {
-    document.getElementById('pwdOverlay').classList.remove('open');
-    openEditor();
-  } else {
-    document.getElementById('pwdErr').classList.add('show');
-    document.getElementById('pwdInput').value='';
-    document.getElementById('pwdInput').focus();
-  }
-}
-
-// ── Format editor ──
-function openEditor() {
-  renderEditList();
-  document.getElementById('editorOverlay').classList.add('open');
-  setTimeout(()=>document.getElementById('newFmt').focus(),120);
-}
-function renderEditList() {
-  const fmts = getFmts();
-  const el = document.getElementById('editList');
-  el.innerHTML='';
-  fmts.forEach((f,i) => {
-    const row = document.createElement('div');
-    row.className='eitem';
-    const span = document.createElement('span');
-    span.textContent=f;
-    const btn = document.createElement('button');
-    btn.className='xbtn'; btn.title='Remover'; btn.textContent='×';
-    btn.onclick=()=>{ removeFmt(i); };
-    row.appendChild(span); row.appendChild(btn);
-    el.appendChild(row);
+function loadData() {
+  const raw = localStorage.getItem('kb_briefing');
+  if(!raw) return;
+  const data = JSON.parse(raw);
+  Object.entries(data).forEach(([k,v]) => {
+    if(k==='_selformats'){
+      setTimeout(()=>{
+        document.querySelectorAll('.ftag').forEach(t=>{
+          if(v.includes(t.textContent.replace(/^✓ /,''))) t.classList.add('selected');
+        });
+      },50);
+      return;
+    }
+    const el = document.getElementById(k);
+    if(!el) { /* radio by name */
+      const r = document.querySelector(`input[name="${k}"][value="${v}"]`);
+      if(r) r.checked = true;
+      return;
+    }
+    if(el.type==='checkbox') el.checked = v;
+    else el.value = v;
+  });
+  // restore dependent fields
+  const swAval = document.getElementById('sw-aval');
+  if(swAval?.checked) document.getElementById('qtd-row').style.display='block';
+  const swGame = document.getElementById('sw-game');
+  if(swGame?.checked) document.getElementById('game-opts').style.display='block';
+  const swRef = document.getElementById('sw-ref');
+  if(swRef?.checked) document.getElementById('ref-field').style.display='block';
+  // restore asset blocks
+  ['miv','mvl','typo','img','ico'].forEach(k => {
+    const sw = document.getElementById('sw-'+k);
+    if(sw?.checked) document.getElementById('ab-'+k)?.classList.add('open');
   });
 }
-function removeFmt(i) {
-  const fmts = getFmts();
-  fmts.splice(i,1);
-  localStorage.setItem('bf_fmts', JSON.stringify(fmts));
-  renderEditList();
-}
-function addFmt() {
-  const inp = document.getElementById('newFmt');
-  const v = inp.value.trim();
-  if (!v) return;
-  const fmts = getFmts();
-  if (fmts.includes(v)) { inp.select(); toast('Formato já existe'); return; }
-  fmts.push(v);
-  localStorage.setItem('bf_fmts', JSON.stringify(fmts));
-  inp.value='';
-  renderEditList();
-  toast('Formato adicionado');
-}
-function saveFmts() {
-  renderFormats();
-  document.getElementById('editorOverlay').classList.remove('open');
-  toast('Lista de formatos atualizada');
+
+let saveFlashTimer;
+function flashSave() {
+  const dot = document.getElementById('saveDot');
+  const lbl = document.getElementById('saveLabel');
+  dot.classList.remove('saved');
+  lbl.textContent = 'Salvando…';
+  clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(()=>{
+    dot.classList.add('saved');
+    lbl.textContent = 'Salvo';
+  }, 400);
 }
 
-// ── Init ──
-load();
-renderFormats();
-updateNav();
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+function debounce(fn, ms) {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(()=>fn(...a), ms); };
+}
 </script>
 </body>
 </html>
